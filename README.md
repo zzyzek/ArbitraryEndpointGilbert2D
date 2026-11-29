@@ -1,9 +1,11 @@
 Arbitrary Endpoint 2D Gilbert Curve
 ---
 
-![17x17 st Gilbert curve](img/stgilbert-17x17-8_2-11_11.png)
+[![17x17 st Gilbert curve](img/stgilbert-17x17-8_2-11_11.png)](https://zzyzek.github.io/ArbitraryEndpointGilbert2D/demo/)
 
 This project provides descriptions, formal verification and reference implementations of a Gilbert-like space filling curve in 2D with arbitrary endpoints.
+
+[Demo](https://zzyzek.github.io/ArbitraryEndpointGilbert2D/demo/)
 
 ## AI Disclosure
 
