@@ -1,0 +1,64 @@
+states 1000000 fail 0 T 0 split 996851 band 2549 ring 600 | calls LC 239067853 LS 3756679 LT 1000000
+
+real	0m43.436s
+user	0m43.420s
+sys	0m0.001s
+exh 20x46 states 211600 fail 919 T 0 split 203873 band 5868 ring 940
+exh 20x60 states 360000 fail 1199 T 0 split 350593 band 6748 ring 1460
+exh 21x70 states 540225 fail 1469 T 0 split 525440 band 10502 ring 2814
+exh 24x80 states 921600 fail 1919 T 0 split 904935 band 12276 ring 2470
+exh 27x80 states 1166400 fail 2159 T 0 split 1138900 band 21556 ring 3785
+exh 20x100 states 1000000 fail 1999 T 0 split 985793 band 8988 ring 3220
+exh 23x52 states 357604 fail 1195 T 0 split 343868 band 10864 ring 1677
+pexh ls 9x28 jobs 1512 fail 0
+pexh lc 9x28 jobs 56 fail 0
+pexh ls 9x37 jobs 664 fail 0
+pexh lc 9x37 jobs 12 fail 0
+pexh ls 9x55 jobs 988 fail 0
+pexh lc 9x55 jobs 12 fail 0
+pexh ls 9x82 jobs 4428 fail 0
+pexh lc 9x82 jobs 56 fail 0
+pexh ls 10x31 jobs 1860 fail 0
+pexh lc 10x31 jobs 56 fail 0
+pexh ls 10x41 jobs 2460 fail 0
+pexh lc 10x41 jobs 56 fail 0
+pexh ls 10x61 jobs 3660 fail 0
+pexh lc 10x61 jobs 56 fail 0
+pexh ls 10x91 jobs 5460 fail 0
+pexh lc 10x91 jobs 56 fail 0
+pexh ls 11x34 jobs 2244 fail 0
+pexh lc 11x34 jobs 56 fail 0
+pexh ls 11x45 jobs 988 fail 0
+pexh lc 11x45 jobs 12 fail 0
+pexh ls 11x67 jobs 1472 fail 0
+pexh lc 11x67 jobs 12 fail 0
+pexh ls 11x100 jobs 6600 fail 0
+pexh lc 11x100 jobs 56 fail 0
+pexh ls 13x40 jobs 3120 fail 0
+pexh lc 13x40 jobs 56 fail 0
+pexh ls 13x53 jobs 1376 fail 0
+pexh lc 13x53 jobs 12 fail 0
+pexh ls 13x79 jobs 2052 fail 0
+pexh lc 13x79 jobs 12 fail 0
+pexh ls 13x118 jobs 9204 fail 0
+pexh lc 13x118 jobs 56 fail 0
+pexh ls 16x49 jobs 4704 fail 0
+pexh lc 16x49 jobs 56 fail 0
+pexh ls 16x65 jobs 6240 fail 0
+pexh lc 16x65 jobs 56 fail 0
+pexh ls 16x97 jobs 9312 fail 0
+pexh lc 16x97 jobs 56 fail 0
+pexh ls 16x145 jobs 13920 fail 0
+pexh lc 16x145 jobs 56 fail 0
+pexh ls 20x61 jobs 7320 fail 0
+pexh lc 20x61 jobs 56 fail 0
+pexh ls 20x81 jobs 9720 fail 0
+pexh lc 20x81 jobs 56 fail 0
+pexh ls 20x121 jobs 14520 fail 0
+pexh lc 20x121 jobs 56 fail 0
+pexh ls 20x181 jobs 21720 fail 0
+pexh lc 20x181 jobs 56 fail 0
+exh 20x46 states 211600 fail 0 T 0 split 199578 band 5686 ring 852 one-near-corner 5484
+exh 27x80 states 1166400 fail 0 T 0 split 1128508 band 21288 ring 3680 one-near-corner 12924
+exh 20x100 states 1000000 fail 0 T 0 split 976098 band 8806 ring 3132 one-near-corner 11964
+exh 23x52 states 357604 fail 0 T 0 split 338238 band 10644 ring 1582 one-near-corner 7140

@@ -1,0 +1,350 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="874" height="1110" viewBox="0 0 874 1110" font-family="DejaVu Sans, Arial, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<text x="30" y="24" font-size="15" font-weight="bold" fill="#222">GilbertPath(B, s, t) when IPS accepts s, t</text>
+<line x1="30" y1="260" x2="30" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="52" y1="260" x2="52" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="74" y1="260" x2="74" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="96" y1="260" x2="96" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="118" y1="260" x2="118" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="140" y1="260" x2="140" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="162" y1="260" x2="162" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="184" y1="260" x2="184" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="206" y1="260" x2="206" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="228" y1="260" x2="228" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="250" y1="260" x2="250" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="272" y1="260" x2="272" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="294" y1="260" x2="294" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="316" y1="260" x2="316" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="338" y1="260" x2="338" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="360" y1="260" x2="360" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="382" y1="260" x2="382" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="260" x2="382" y2="260" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="238" x2="382" y2="238" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="216" x2="382" y2="216" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="194" x2="382" y2="194" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="172" x2="382" y2="172" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="150" x2="382" y2="150" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="128" x2="382" y2="128" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="106" x2="382" y2="106" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="84" x2="382" y2="84" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="62" x2="382" y2="62" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="40" x2="382" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<rect x="30" y="40" width="352" height="220" fill="none" fill-opacity="1" stroke="#222" stroke-width="1.5"/>
+<rect x="30" y="238" width="22" height="22" fill="#555" fill-opacity="0.35" stroke="#555" stroke-width="1"/>
+<rect x="360" y="238" width="22" height="22" fill="#555" fill-opacity="0.35" stroke="#555" stroke-width="1"/>
+<line x1="41" y1="249" x2="151" y2="249" stroke="#555" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="161" y="253" font-size="12" text-anchor="start" fill="#555" font-weight="bold">a (major)</text>
+<line x1="41" y1="249" x2="41" y2="169" stroke="#555" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="41" y="163" font-size="12" text-anchor="start" fill="#555" font-weight="bold">b</text>
+<text x="45" y="275" font-size="11" text-anchor="start" fill="#555" font-weight="normal">origin</text>
+<text x="379" y="275" font-size="11" text-anchor="end" fill="#555" font-weight="normal">far end of a</text>
+<circle cx="107" cy="117" r="8.36" fill="#2e7d32" stroke="white" stroke-width="1"/>
+<text x="107" y="121" font-size="11" font-weight="bold" fill="white" text-anchor="middle">s</text>
+<circle cx="327" cy="183" r="8.36" fill="#b71c1c" stroke="white" stroke-width="1"/>
+<text x="327" y="187" font-size="11" font-weight="bold" fill="white" text-anchor="middle">t</text>
+<text x="30" y="296" font-size="12" fill="#222">
+<tspan x="30" dy="0">(a) Pick a frame: a corner as origin, an edge from</tspan>
+<tspan x="30" dy="15">it as major direction a. Take the frame with the</tspan>
+<tspan x="30" dy="15">smallest distance from s to the origin plus</tspan>
+<tspan x="30" dy="15">distance from t to the far end of a. The Gilbert</tspan>
+<tspan x="30" dy="15">curve in that frame runs from the origin to the far</tspan>
+<tspan x="30" dy="15">end of a.</tspan>
+</text>
+<rect x="452" y="40" width="176" height="220" fill="#dbe8f6" fill-opacity="1" stroke="none" stroke-width="1"/>
+<rect x="628" y="40" width="176" height="220" fill="#fbe3cc" fill-opacity="1" stroke="none" stroke-width="1"/>
+<line x1="452" y1="260" x2="452" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="474" y1="260" x2="474" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="496" y1="260" x2="496" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="518" y1="260" x2="518" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="540" y1="260" x2="540" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="562" y1="260" x2="562" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="584" y1="260" x2="584" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="606" y1="260" x2="606" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="628" y1="260" x2="628" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="650" y1="260" x2="650" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="672" y1="260" x2="672" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="694" y1="260" x2="694" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="716" y1="260" x2="716" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="738" y1="260" x2="738" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="760" y1="260" x2="760" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="782" y1="260" x2="782" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="804" y1="260" x2="804" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="260" x2="804" y2="260" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="238" x2="804" y2="238" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="216" x2="804" y2="216" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="194" x2="804" y2="194" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="172" x2="804" y2="172" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="150" x2="804" y2="150" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="128" x2="804" y2="128" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="106" x2="804" y2="106" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="84" x2="804" y2="84" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="62" x2="804" y2="62" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="40" x2="804" y2="40" stroke="#ccc" stroke-width="0.5"/>
+<rect x="452" y="40" width="176" height="220" fill="none" fill-opacity="1" stroke="#c0392b" stroke-width="2"/>
+<rect x="628" y="40" width="176" height="220" fill="none" fill-opacity="1" stroke="#c0392b" stroke-width="2"/>
+<rect x="452" y="40" width="352" height="220" fill="none" fill-opacity="1" stroke="#222" stroke-width="1.5"/>
+<rect x="606" y="40" width="44" height="22" fill="none" fill-opacity="1" stroke="#e67e22" stroke-width="2.5"/>
+<circle cx="617" cy="51" r="4.84" fill="#e67e22"/>
+<circle cx="639" cy="51" r="4.84" fill="#e67e22"/>
+<text x="540" y="210" font-size="11" text-anchor="middle" fill="#222" font-weight="bold">piece 1</text>
+<text x="540" y="225" font-size="11" text-anchor="middle" fill="#222" font-weight="bold">(3,6) to (7,9)</text>
+<text x="540" y="240" font-size="11" text-anchor="middle" fill="#222" font-weight="bold">IPS accepts</text>
+<text x="716" y="210" font-size="11" text-anchor="middle" fill="#222" font-weight="bold">piece 2</text>
+<text x="716" y="225" font-size="11" text-anchor="middle" fill="#222" font-weight="bold">(8,9) to (13,3)</text>
+<text x="716" y="240" font-size="11" text-anchor="middle" fill="#222" font-weight="bold">IPS accepts</text>
+<circle cx="529" cy="117" r="8.36" fill="#2e7d32" stroke="white" stroke-width="1"/>
+<text x="529" y="121" font-size="11" font-weight="bold" fill="white" text-anchor="middle">s</text>
+<circle cx="749" cy="183" r="8.36" fill="#b71c1c" stroke="white" stroke-width="1"/>
+<text x="749" y="187" font-size="11" font-weight="bold" fill="white" text-anchor="middle">t</text>
+<text x="452" y="296" font-size="12" fill="#222">
+<tspan x="452" dy="0">(b) Cut as the Gilbert curve does (here the major</tspan>
+<tspan x="452" dy="15">side in half). A junction (orange) is two adjacent</tspan>
+<tspan x="452" dy="15">cells across the cut: exit of piece 1, entry of</tspan>
+<tspan x="452" dy="15">piece 2. Keep it only if IPS accepts every piece.</tspan>
+</text>
+<line x1="30" y1="620" x2="30" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="52" y1="620" x2="52" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="74" y1="620" x2="74" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="96" y1="620" x2="96" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="118" y1="620" x2="118" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="140" y1="620" x2="140" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="162" y1="620" x2="162" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="184" y1="620" x2="184" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="206" y1="620" x2="206" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="228" y1="620" x2="228" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="250" y1="620" x2="250" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="272" y1="620" x2="272" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="294" y1="620" x2="294" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="316" y1="620" x2="316" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="338" y1="620" x2="338" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="360" y1="620" x2="360" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="382" y1="620" x2="382" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="620" x2="382" y2="620" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="598" x2="382" y2="598" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="576" x2="382" y2="576" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="554" x2="382" y2="554" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="532" x2="382" y2="532" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="510" x2="382" y2="510" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="488" x2="382" y2="488" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="466" x2="382" y2="466" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="444" x2="382" y2="444" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="422" x2="382" y2="422" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="400" x2="382" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<rect x="30" y="400" width="88" height="132" fill="#dbe8f6" fill-opacity="1" stroke="none" stroke-width="1"/>
+<rect x="30" y="532" width="176" height="88" fill="#fbe3cc" fill-opacity="1" stroke="none" stroke-width="1"/>
+<rect x="118" y="400" width="88" height="132" fill="#dcefd9" fill-opacity="1" stroke="none" stroke-width="1"/>
+<rect x="206" y="400" width="88" height="110" fill="#dbe8f6" fill-opacity="1" stroke="none" stroke-width="1"/>
+<rect x="206" y="510" width="88" height="110" fill="#fbe3cc" fill-opacity="1" stroke="none" stroke-width="1"/>
+<rect x="294" y="400" width="88" height="220" fill="#dcefd9" fill-opacity="1" stroke="none" stroke-width="1"/>
+<line x1="30" y1="620" x2="30" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="52" y1="620" x2="52" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="74" y1="620" x2="74" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="96" y1="620" x2="96" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="118" y1="620" x2="118" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="140" y1="620" x2="140" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="162" y1="620" x2="162" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="184" y1="620" x2="184" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="206" y1="620" x2="206" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="228" y1="620" x2="228" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="250" y1="620" x2="250" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="272" y1="620" x2="272" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="294" y1="620" x2="294" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="316" y1="620" x2="316" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="338" y1="620" x2="338" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="360" y1="620" x2="360" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="382" y1="620" x2="382" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="620" x2="382" y2="620" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="598" x2="382" y2="598" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="576" x2="382" y2="576" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="554" x2="382" y2="554" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="532" x2="382" y2="532" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="510" x2="382" y2="510" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="488" x2="382" y2="488" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="466" x2="382" y2="466" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="444" x2="382" y2="444" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="422" x2="382" y2="422" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="400" x2="382" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<rect x="30" y="400" width="88" height="132" fill="none" fill-opacity="1" stroke="#c0392b" stroke-width="1.5"/>
+<rect x="30" y="532" width="176" height="88" fill="none" fill-opacity="1" stroke="#c0392b" stroke-width="1.5"/>
+<rect x="118" y="400" width="88" height="132" fill="none" fill-opacity="1" stroke="#c0392b" stroke-width="1.5"/>
+<rect x="206" y="400" width="88" height="110" fill="none" fill-opacity="1" stroke="#c0392b" stroke-width="1.5"/>
+<rect x="206" y="510" width="88" height="110" fill="none" fill-opacity="1" stroke="#c0392b" stroke-width="1.5"/>
+<rect x="294" y="400" width="88" height="220" fill="none" fill-opacity="1" stroke="#c0392b" stroke-width="1.5"/>
+<rect x="30" y="400" width="176" height="220" fill="none" fill-opacity="1" stroke="#222" stroke-width="2.5"/>
+<rect x="206" y="400" width="176" height="220" fill="none" fill-opacity="1" stroke="#222" stroke-width="2.5"/>
+<rect x="30" y="510" width="22" height="44" fill="none" fill-opacity="1" stroke="#e67e22" stroke-width="2.5"/>
+<circle cx="41" cy="521" r="4.84" fill="#e67e22"/>
+<circle cx="41" cy="543" r="4.84" fill="#e67e22"/>
+<rect x="184" y="510" width="22" height="44" fill="none" fill-opacity="1" stroke="#e67e22" stroke-width="2.5"/>
+<circle cx="195" cy="543" r="4.84" fill="#e67e22"/>
+<circle cx="195" cy="521" r="4.84" fill="#e67e22"/>
+<rect x="228" y="488" width="22" height="44" fill="none" fill-opacity="1" stroke="#e67e22" stroke-width="2.5"/>
+<circle cx="239" cy="499" r="4.84" fill="#e67e22"/>
+<circle cx="239" cy="521" r="4.84" fill="#e67e22"/>
+<rect x="272" y="576" width="44" height="22" fill="none" fill-opacity="1" stroke="#e67e22" stroke-width="2.5"/>
+<circle cx="283" cy="587" r="4.84" fill="#e67e22"/>
+<circle cx="305" cy="587" r="4.84" fill="#e67e22"/>
+<rect x="184" y="400" width="44" height="22" fill="none" fill-opacity="1" stroke="#e67e22" stroke-width="2.5"/>
+<circle cx="195" cy="411" r="4.84" fill="#e67e22"/>
+<circle cx="217" cy="411" r="4.84" fill="#e67e22"/>
+<circle cx="107" cy="477" r="8.36" fill="#2e7d32" stroke="white" stroke-width="1"/>
+<text x="107" y="481" font-size="11" font-weight="bold" fill="white" text-anchor="middle">s</text>
+<circle cx="327" cy="543" r="8.36" fill="#b71c1c" stroke="white" stroke-width="1"/>
+<text x="327" y="547" font-size="11" font-weight="bold" fill="white" text-anchor="middle">t</text>
+<text x="30" y="656" font-size="12" fill="#222">
+<tspan x="30" dy="0">(c) Recurse: each piece, with its own two</tspan>
+<tspan x="30" dy="15">endpoints, repeats (a) and (b). Here both pieces</tspan>
+<tspan x="30" dy="15">are near square and take the Gilbert curve's three-</tspan>
+<tspan x="30" dy="15">piece cut. Recursion stops at single rows and</tspan>
+<tspan x="30" dy="15">columns.</tspan>
+</text>
+<line x1="452" y1="620" x2="452" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="474" y1="620" x2="474" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="496" y1="620" x2="496" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="518" y1="620" x2="518" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="540" y1="620" x2="540" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="562" y1="620" x2="562" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="584" y1="620" x2="584" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="606" y1="620" x2="606" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="628" y1="620" x2="628" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="650" y1="620" x2="650" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="672" y1="620" x2="672" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="694" y1="620" x2="694" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="716" y1="620" x2="716" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="738" y1="620" x2="738" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="760" y1="620" x2="760" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="782" y1="620" x2="782" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="804" y1="620" x2="804" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="620" x2="804" y2="620" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="598" x2="804" y2="598" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="576" x2="804" y2="576" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="554" x2="804" y2="554" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="532" x2="804" y2="532" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="510" x2="804" y2="510" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="488" x2="804" y2="488" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="466" x2="804" y2="466" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="444" x2="804" y2="444" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="422" x2="804" y2="422" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="400" x2="804" y2="400" stroke="#ccc" stroke-width="0.5"/>
+<rect x="452" y="400" width="88" height="132" fill="none" fill-opacity="1" stroke="#c0392b" stroke-width="1" stroke-dasharray="3,2"/>
+<rect x="452" y="532" width="176" height="88" fill="none" fill-opacity="1" stroke="#c0392b" stroke-width="1" stroke-dasharray="3,2"/>
+<rect x="540" y="400" width="88" height="132" fill="none" fill-opacity="1" stroke="#c0392b" stroke-width="1" stroke-dasharray="3,2"/>
+<rect x="628" y="400" width="88" height="110" fill="none" fill-opacity="1" stroke="#c0392b" stroke-width="1" stroke-dasharray="3,2"/>
+<rect x="628" y="510" width="88" height="110" fill="none" fill-opacity="1" stroke="#c0392b" stroke-width="1" stroke-dasharray="3,2"/>
+<rect x="716" y="400" width="88" height="220" fill="none" fill-opacity="1" stroke="#c0392b" stroke-width="1" stroke-dasharray="3,2"/>
+<rect x="452" y="400" width="176" height="220" fill="none" fill-opacity="1" stroke="#c0392b" stroke-width="2"/>
+<rect x="628" y="400" width="176" height="220" fill="none" fill-opacity="1" stroke="#c0392b" stroke-width="2"/>
+<rect x="452" y="400" width="352" height="220" fill="none" fill-opacity="1" stroke="#222" stroke-width="1.5"/>
+<polyline points="529,477 529,499 529,521 507,521 507,499 507,477 507,455 529,455 529,433 529,411 507,411 507,433 485,433 485,411 463,411 463,433 463,455 485,455 485,477 463,477 463,499 485,499 485,521 463,521 463,543 485,543 485,565 463,565 463,587 463,609 485,609 485,587 507,587 507,609 529,609 529,587 529,565 507,565 507,543 529,543 551,543 573,543 573,565 551,565 551,587 551,609 573,609 573,587 595,587 595,609 617,609 617,587 617,565 595,565 595,543 617,543 617,521 617,499 617,477 595,477 595,499 595,521 573,521 551,521 551,499 573,499 573,477 551,477 551,455 573,455 573,433 551,433 551,411 573,411 595,411 595,433 595,455 617,455 617,433 617,411 639,411 639,433 639,455 661,455 661,433 661,411 683,411 705,411 705,433 683,433 683,455 705,455 705,477 705,499 683,499 683,477 661,477 639,477 639,499 661,499 661,521 639,521 639,543 639,565 639,587 639,609 661,609 661,587 661,565 661,543 683,543 683,521 705,521 705,543 705,565 683,565 683,587 683,609 705,609 705,587 727,587 727,609 749,609 749,587 771,587 771,609 793,609 793,587 793,565 771,565 771,543 793,543 793,521 771,521 771,499 793,499 793,477 771,477 771,455 793,455 793,433 793,411 771,411 771,433 749,433 749,411 727,411 727,433 727,455 749,455 749,477 727,477 727,499 749,499 749,521 727,521 727,543 727,565 749,565 749,543" fill="none" stroke="#1f4e8c" stroke-width="2.2" stroke-opacity="1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="529" cy="477" r="8.36" fill="#2e7d32" stroke="white" stroke-width="1"/>
+<text x="529" y="481" font-size="11" font-weight="bold" fill="white" text-anchor="middle">s</text>
+<circle cx="749" cy="543" r="8.36" fill="#b71c1c" stroke="white" stroke-width="1"/>
+<text x="749" y="547" font-size="11" font-weight="bold" fill="white" text-anchor="middle">t</text>
+<text x="452" y="656" font-size="12" fill="#222">
+<tspan x="452" dy="0">(d) The finished path, 160 cells, every step</tspan>
+<tspan x="452" dy="15">orthogonal. Solid red: first cut. Dashed red:</tspan>
+<tspan x="452" dy="15">second-level cuts from (c).</tspan>
+</text>
+<rect x="162" y="760" width="132" height="88" fill="#eadcf3" fill-opacity="1" stroke="none" stroke-width="1"/>
+<rect x="30" y="760" width="132" height="176" fill="#fbe3cc" fill-opacity="1" stroke="none" stroke-width="1"/>
+<rect x="162" y="848" width="132" height="88" fill="#dcefd9" fill-opacity="1" stroke="none" stroke-width="1"/>
+<line x1="30" y1="936" x2="30" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="52" y1="936" x2="52" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="74" y1="936" x2="74" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="96" y1="936" x2="96" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="118" y1="936" x2="118" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="140" y1="936" x2="140" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="162" y1="936" x2="162" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="184" y1="936" x2="184" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="206" y1="936" x2="206" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="228" y1="936" x2="228" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="250" y1="936" x2="250" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="272" y1="936" x2="272" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="294" y1="936" x2="294" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="936" x2="294" y2="936" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="914" x2="294" y2="914" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="892" x2="294" y2="892" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="870" x2="294" y2="870" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="848" x2="294" y2="848" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="826" x2="294" y2="826" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="804" x2="294" y2="804" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="782" x2="294" y2="782" stroke="#ccc" stroke-width="0.5"/>
+<line x1="30" y1="760" x2="294" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<rect x="162" y="760" width="132" height="88" fill="none" fill-opacity="1" stroke="#c0392b" stroke-width="2"/>
+<rect x="30" y="760" width="132" height="176" fill="none" fill-opacity="1" stroke="#c0392b" stroke-width="2"/>
+<rect x="162" y="848" width="132" height="88" fill="none" fill-opacity="1" stroke="#c0392b" stroke-width="2"/>
+<rect x="30" y="760" width="264" height="176" fill="none" fill-opacity="1" stroke="#222" stroke-width="1.5"/>
+<rect x="162" y="760" width="110" height="88" fill="none" fill-opacity="1" stroke="#6a1b9a" stroke-width="2" stroke-dasharray="5,3"/>
+<rect x="272" y="760" width="22" height="88" fill="none" fill-opacity="1" stroke="#6a1b9a" stroke-width="2" stroke-dasharray="5,3"/>
+<polyline points="261,771 239,771 217,771 217,793 239,793 261,793 261,815 261,837 239,837 239,815 217,815 217,837 195,837 173,837 173,815 195,815 195,793 195,771 173,771 173,793" fill="none" stroke="#6a1b9a" stroke-width="2.2" stroke-opacity="1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="173,793 151,793 151,771 129,771 129,793 129,815 151,815 151,837 129,837 107,837 85,837 85,815 107,815 107,793 107,771 85,771 85,793 63,793 63,771 41,771 41,793 41,815 63,815 63,837 41,837 41,859 63,859 63,881 41,881 41,903 41,925 63,925 63,903 85,903 85,925 107,925 107,903 107,881 85,881 85,859 107,859 129,859 151,859 151,881 129,881 129,903 129,925 151,925 151,903 173,903 173,925 195,925 217,925 239,925 261,925 283,925 283,903 261,903 239,903 217,903 195,903 195,881 173,881 173,859 195,859 217,859 217,881 239,881 239,859 261,859 261,881 283,881 283,859 283,837" fill="none" stroke="#1f4e8c" stroke-width="2.2" stroke-opacity="0.55" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="283,837 283,815 283,793 283,771" fill="none" stroke="#6a1b9a" stroke-width="2.2" stroke-opacity="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="140" y="782" width="44" height="22" fill="none" fill-opacity="1" stroke="#e67e22" stroke-width="2.5"/>
+<circle cx="173" cy="793" r="4.84" fill="#e67e22"/>
+<circle cx="151" cy="793" r="4.84" fill="#e67e22"/>
+<rect x="140" y="892" width="44" height="22" fill="none" fill-opacity="1" stroke="#e67e22" stroke-width="2.5"/>
+<circle cx="151" cy="903" r="4.84" fill="#e67e22"/>
+<circle cx="173" cy="903" r="4.84" fill="#e67e22"/>
+<rect x="272" y="826" width="22" height="44" fill="none" fill-opacity="1" stroke="#e67e22" stroke-width="2.5"/>
+<circle cx="283" cy="859" r="4.84" fill="#e67e22"/>
+<circle cx="283" cy="837" r="4.84" fill="#e67e22"/>
+<circle cx="261" cy="771" r="8.36" fill="#2e7d32" stroke="white" stroke-width="1"/>
+<text x="261" y="775" font-size="11" font-weight="bold" fill="white" text-anchor="middle">s</text>
+<circle cx="283" cy="771" r="8.36" fill="#b71c1c" stroke="white" stroke-width="1"/>
+<text x="283" y="775" font-size="11" font-weight="bold" fill="white" text-anchor="middle">t</text>
+<text x="300" y="793" font-size="10" text-anchor="start" fill="#6a1b9a" font-weight="normal">shared piece</text>
+<text x="30" y="972" font-size="12" fill="#222">
+<tspan x="30" dy="0">(e) s and t in the same piece (purple): the path</tspan>
+<tspan x="30" dy="15">leaves it, covers the other two pieces, and comes</tspan>
+<tspan x="30" dy="15">back. A straight cut (dashed) splits the shared</tspan>
+<tspan x="30" dy="15">piece into one box per visit, each solved by the</tspan>
+<tspan x="30" dy="15">recursion. If no cut works, the two-color ZZN</tspan>
+<tspan x="30" dy="15">solver fills the piece.</tspan>
+</text>
+<line x1="452" y1="980" x2="452" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="474" y1="980" x2="474" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="496" y1="980" x2="496" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="518" y1="980" x2="518" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="540" y1="980" x2="540" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="562" y1="980" x2="562" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="584" y1="980" x2="584" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="606" y1="980" x2="606" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="628" y1="980" x2="628" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="650" y1="980" x2="650" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="672" y1="980" x2="672" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="694" y1="980" x2="694" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="716" y1="980" x2="716" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="738" y1="980" x2="738" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="760" y1="980" x2="760" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="782" y1="980" x2="782" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="804" y1="980" x2="804" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="980" x2="804" y2="980" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="958" x2="804" y2="958" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="936" x2="804" y2="936" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="914" x2="804" y2="914" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="892" x2="804" y2="892" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="870" x2="804" y2="870" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="848" x2="804" y2="848" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="826" x2="804" y2="826" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="804" x2="804" y2="804" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="782" x2="804" y2="782" stroke="#ccc" stroke-width="0.5"/>
+<line x1="452" y1="760" x2="804" y2="760" stroke="#ccc" stroke-width="0.5"/>
+<rect x="452" y="760" width="352" height="220" fill="none" fill-opacity="1" stroke="#222" stroke-width="1.5"/>
+<rect x="540" y="848" width="88" height="88" fill="#fff3c4" fill-opacity="1" stroke="#b8860b" stroke-width="2.5"/>
+<polyline points="573,903 595,903 595,881 573,881 551,881 551,859 573,859 595,859 617,859 617,881 617,903 617,925 595,925 573,925 551,925 551,903 529,903 529,925 507,925 485,925 463,925 463,903 485,903 507,903 507,881 529,881 529,859 507,859 485,859 485,881 463,881 463,859 463,837 463,815 485,815 485,837 507,837 529,837 529,815 507,815 507,793 485,793 463,793 463,771 485,771 507,771 529,771 529,793 551,793 551,771 573,771 573,793 573,815 551,815 551,837 573,837 595,837 617,837 617,815 595,815 595,793 595,771 617,771 617,793 639,793 639,771 661,771 661,793 661,815 639,815 639,837 639,859 661,859 661,837 683,837 683,859 705,859 705,837 705,815 683,815 683,793 683,771 705,771 705,793 727,793 727,771 749,771 749,793 771,793 771,771 793,771 793,793 793,815 771,815 749,815 727,815 727,837 749,837 771,837 793,837 793,859 793,881 771,881 771,859 749,859 727,859 727,881 749,881 749,903 727,903 727,925 749,925 771,925 771,903 793,903 793,925 793,947 793,969 771,969 771,947 749,947 749,969 727,969 727,947 705,947 705,969 683,969 683,947 683,925 705,925 705,903 705,881 683,881 683,903 661,903 661,881 639,881 639,903 639,925 661,925 661,947 661,969 639,969 639,947 617,947 617,969 595,969 595,947 573,947 573,969 551,969 551,947 529,947 529,969 507,969 507,947 485,947 485,969 463,969 463,947" fill="none" stroke="#1f4e8c" stroke-width="1.8" stroke-opacity="0.35" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="573,903 595,903 595,881 573,881 551,881 551,859 573,859 595,859 617,859 617,881 617,903 617,925 595,925 573,925 551,925 551,903" fill="none" stroke="#b8860b" stroke-width="2.6" stroke-opacity="1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="573" cy="903" r="6.6" fill="#b8860b"/>
+<circle cx="551" cy="903" r="6.6" fill="#b8860b"/>
+<circle cx="573" cy="903" r="8.36" fill="#2e7d32" stroke="white" stroke-width="1"/>
+<text x="573" y="907" font-size="11" font-weight="bold" fill="white" text-anchor="middle">s</text>
+<circle cx="463" cy="947" r="8.36" fill="#b71c1c" stroke="white" stroke-width="1"/>
+<text x="463" y="951" font-size="11" font-weight="bold" fill="white" text-anchor="middle">t</text>
+<text x="452" y="1016" font-size="12" fill="#222">
+<tspan x="452" dy="0">(f) Inside the yellow 4x4 box, from (5,3) to (4,3),</tspan>
+<tspan x="452" dy="15">the search (all frames, cuts, loops, ZZN) finds</tspan>
+<tspan x="452" dy="15">nothing. The IPS construction fills it instead. It</tspan>
+<tspan x="452" dy="15">always succeeds, since IPS accepted those endpoints</tspan>
+<tspan x="452" dy="15">when the parent plan was kept.</tspan>
+</text>
+</svg>

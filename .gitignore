@@ -1,0 +1,9 @@
+c/stgilbert
+__pycache__/
+notes/aspect/paths.json
+provable/c/tarch
+provable/c/tlong
+ref/c/stgfull
+ref/c/vectors
+ref/c/units
+ref/c/*.o

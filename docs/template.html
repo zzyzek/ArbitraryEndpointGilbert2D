@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>$if(title-prefix)$$title-prefix$ – $endif$$pagetitle$</title>
+$for(css)$
+  <link rel="stylesheet" href="$css$" />
+$endfor$
+$for(header-includes)$
+  $header-includes$
+$endfor$
+</head>
+<body>
+<div class="layout">
+$if(toc)$
+  <nav class="toc" id="$idprefix$TOC" role="doc-toc" aria-label="Table of Contents">
+    <div class="toc-title">Contents</div>
+    $table-of-contents$
+  </nav>
+$endif$
+  <main>
+$if(title)$
+    <header class="doc-header">
+      <h1>$title$</h1>
+$if(subtitle)$
+      <p class="subtitle">$subtitle$</p>
+$endif$
+    </header>
+$endif$
+$body$
+  </main>
+</div>
+</body>
+</html>

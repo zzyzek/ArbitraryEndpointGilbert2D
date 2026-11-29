@@ -1,0 +1,115 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: CC0-1.0 -->
+<!-- Template for aspect.html; build_page.py inlines the figures. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>st-Gilbert: aspect ratio</title>
+<style>
+  body { font-family: sans-serif; max-width: 980px; margin: 24px auto; padding: 0 16px; line-height: 1.45; color: #222; background: #fff; }
+  h1 { font-size: 1.5em; } h2 { font-size: 1.2em; margin-top: 1.8em; border-bottom: 1px solid #ccc; }
+  figure { margin: 16px 0; } figure svg { max-width: 100%; height: auto; }
+  figcaption { font-size: 0.92em; color: #444; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+  table { border-collapse: collapse; font-size: 0.9em; } td, th { border: 1px solid #ccc; padding: 2px 8px; text-align: right; }
+  dt { font-weight: bold; margin-top: 6px; } dd { margin-left: 18px; }
+  .k { font-size: 0.85em; color: #555; }
+  .tag { display: inline-block; font-size: 0.8em; padding: 0 6px; border-radius: 4px; border: 1px solid #999; }
+</style>
+</head>
+<body>
+<h1>st-Gilbert: what the rules do, and where the proof stops</h1>
+<p class="k">2026-11-27. Paths in the figures are computed by the Lean definitions (<code>notes/aspect/Paths.lean</code>), and every figure path was checked to be Hamiltonian. Figure script: <code>notes/aspect/fig_aspect.py</code>.</p>
+
+<h2>Words used on this page</h2>
+<dl>
+<dt>box</dt><dd>A rectangle of grid cells, U wide and V tall. Cells are (x, y) with (0, 0) at the lower left.</dd>
+<dt>aspect</dt><dd>Long side divided by short side. A square has aspect 1.</dd>
+<dt>s, t</dt><dd>The two ends of the path we want. The path starts at s, ends at t, and visits every cell once.</dd>
+<dt>piece</dt><dd>A smaller box that one step of the construction cuts off. Each piece gets its own path, and the pieces' paths join end to end.</dd>
+<dt>corner job</dt><dd>A piece whose path runs between two corners (or cells next to corners). Drawn blue.</dd>
+<dt>one-interior job</dt><dd>A piece whose path runs from a cell at a corner to an arbitrary cell. Drawn green.</dd>
+<dt>two-path job</dt><dd>A piece that holds two separate paths. Each runs from a cell next to a corner to one of the ends s, t. Drawn purple.</dd>
+<dt>step</dt><dd>One way to cut a box with both ends away from the corners into pieces. The rules know three:
+  <b>split</b> (one straight cut with s on one side and t on the other: two one-interior jobs),
+  <b>zoom</b> (a small two-path box around both ends, and two corner jobs that cover the rest),
+  <b>U-turn</b> (a corner job on one side of a cut; the other side is split again between s and t).</dd>
+<dt>proven range</dt><dd>The shapes for which Lean proves that a piece construction always succeeds: sides at least 4 and aspect at most 3 for corner, one-interior and two-path jobs. For the whole st-Gilbert path: sides at least 4 and aspect at most 9/4.</dd>
+</dl>
+
+<h2>1. The rules on real paths</h2>
+<p>The rules try candidate steps in a fixed order (splits first, cut positions from left to right, then zooms, then U-turns). They take the first candidate whose pieces all get a path. Three consequences show in the figures:</p>
+<ul>
+<li>A split cuts at the leftmost position that works, not in the middle. In the first figure the cut is at x = 4, which leaves a 4 × 22 strip.</li>
+<li>A piece may lie outside the proven range when its construction happens to succeed. In the third figure the bottom piece is 31 × 6 (aspect 5.2).</li>
+<li>Every path the rules return is proved Hamiltonian, with straight runs of at most 37 cells and dilation at most 1390 (<code>stgRules_runs</code>, <code>stgRules_dil</code>). Thin pieces do not break these bounds. They do make the curve less square than Gilbert's.</li>
+</ul>
+<div class="row">
+<figure>{{fig_split}}<figcaption>Split. The left piece is 4 cells wide. Both pieces are one-interior jobs: piece 1 runs from s to the cut, piece 2 from the cut to t.</figcaption></figure>
+<figure>{{fig_zoom}}<figcaption>Zoom. No cut separates s and t into pieces of width at least 4, because they are 1 apart and 2 to 3 cells from the left side. The two-path box (purple, 4 × 9) holds both ends. The path leaves it, covers corner jobs 2 and 3, and comes back.</figcaption></figure>
+<figure>{{fig_hsplit}}<figcaption>Split along y = 6. The bottom piece (31 × 6) is outside the proven range. The proof covers this box by a U-turn instead, but the rules reach the split first and it succeeds.</figcaption></figure>
+</div>
+
+<h2>2. Where the proof stops</h2>
+<p>The proof that the rules always find a step (<code>tCan_complete</code>) uses only steps whose pieces are in the proven range. The table counts, for 2 million random end pairs on boxes with sides 20 to 150, which kind of step is needed when pieces must stay in the proven range. Each row counts end pairs whose first working kind is the one in that column. The search tries every cut position, so a missing step here really has no proven-range layout. C checker: <code>provable/c/tarch.c</code>, mode <code>tiers</code>.</p>
+{{tiers}}
+<p>Splits and zooms alone work up to aspect 1.4. The first box where both fail, by an exhaustive search over sides 20 to 60, is 31 × 22 (aspect 31/22 = 1.409) with s = (3,0) and t = (1,17) (third figure above). The reason is concrete. Both ends are within 3 cells of the left side, so only a horizontal cut can separate them. A horizontal cut gives two pieces of width 31, and each must have aspect at most 3, so each must be at least 11 tall. Only the cut at y = 11 is left. Both pieces are then 31 × 11, an odd number of cells. A path through a box with an odd number of cells must start and end on the colour of its corners, and s = (3,0) has the other colour. In general a cut along the long side halves the short side, so it needs 2 × aspect ≤ 3, and parity cuts the limit a bit below 3/2.</p>
+<p>Tautenhahn's √2 (gilbert-paper, Appendix "2D Eccentric Split Threshold") is a different quantity: halving the long side makes the pieces squarer exactly when the aspect is above √2. Our 1.409 comes from the aspect-3 limit on pieces plus colour parity. I found no derivation that links the two numbers.</p>
+
+<h2>3. Class E: no layout with proven pieces</h2>
+<p>From aspect 2.83 to 3 a few end pairs have no step with all pieces in the proven range (last column of the table). They form one class, which I call <b>class E</b>: the box is long, both ends are within 5 cells of the two long sides (one on each), and both are within 2 rows of the middle row. The ends face each other across the middle of the box.</p>
+<p>The rules still find a path for the class-E example below. They use a U-turn whose two one-interior pieces (12 × 54 and 15 × 54) are outside the proven range. That construction happened to succeed, but no theorem says it always will.</p>
+<div class="row">
+<figure>{{fig_classE}}<figcaption>Class E, the rules' path. Pieces 1 and 3 have aspect 4.5 and 3.6.</figcaption></figure>
+<figure>{{fig_band}}<figcaption>The first band layout I drew by hand (three thirds, band 24 rows tall), built in Lean from the proven piece constructions and checked to be Hamiltonian. The band step in section 4 is the deterministic version of this layout.</figcaption></figure>
+</div>
+
+<h2>4. Long boxes: path, runs and dilation proved</h2>
+<p>Every path in a box of width U and length L has a stretch whose ends are about L apart and which has about U·L cells. So dilation must grow with the aspect, and a bound that holds for all boxes has to depend on it. Following your suggestion, boxes with aspect above 9/4 are cut into roughly square pieces joined end to end. Only pieces whose constructions are already proven are used: corner, one-interior and two-path jobs of aspect at most 3. That makes class E and any T step beyond 9/4 unnecessary.</p>
+<p>The rules are in <code>lean/StGilbert/Long.lean</code>. Each step has one choice, or a short list of parity alternatives. The paths below are computed by those Lean definitions. The piece outlines come from the C copy of the same rules (<code>provable/c/tlong.c</code>, mode <code>done</code>).</p>
+<p><b>Long jobs</b>, used as pieces:</p>
+<ul>
+<li><b>long corner job</b> (ends next to two corners, any aspect): cut across at the middle when the ends are on opposite short sides; when both are on one short side, cut along the middle into two lanes joined at the far end. Repeat until every piece has aspect at most 3.</li>
+<li><b>long one-interior job</b> (one end next to a corner, the other anywhere, any aspect): a long corner job when the other end is next to a corner too; a top part of aspect 3 holding the other end, above a long corner job; a ring (below); a column split, with a long corner job up one lane and a long one-interior job down the other.</li>
+</ul>
+<p><b>Both ends interior</b>, three steps tried in this order:</p>
+<div class="row">
+<figure>{{fig_longsplit}}<figcaption><b>Long split</b>: s and t at different heights. Cut across near the middle, between them. Each half is a (long) one-interior job. Used for about 97% of end pairs.</figcaption></figure>
+<figure>{{fig_longband}}<figcaption><b>Band</b>: s and t at about the same height and far apart sideways (class E). The band's column cuts are near the thirds of the width, so the three band pieces are about square.</figcaption></figure>
+<figure>{{fig_bandlow}}<figcaption><b>Band at a short side</b>: with no room below the band, the path goes left piece (1) → everything above (2) → right piece (3).</figcaption></figure>
+<figure>{{fig_ringP}}<figcaption><b>Ring</b>: s and t close together. A two-path box (purple) holds both. The rest is three corner jobs in two lanes of half the width: down the left (2), up the right (3), back down to the box (4).</figcaption></figure>
+<figure>{{fig_ringO}}<figcaption><b>Ring at a short side</b>: the two-path box touches the bottom; up the right lane (2), down the left lane (3).</figcaption></figure>
+</div>
+<p>Tests of the deterministic rules without thin parts (C, exhaustive over every end pair or every job):</p>
+<ul>
+<li>both ends anywhere: 32 297 128 end pairs on 42 box sizes, widths 20 to 26, aspect from just above 9/4 to 5: no failure.</li>
+<li>long corner and one-interior jobs: 74 box sizes with widths 20 to 29 (every length from 3U+1 to 3U+⌊U/3⌋+3, where the top step changed, plus 4U and 6U+1) and 12 sizes with widths 10 to 18: no failure.</li>
+<li>the witnesses the Lean proof uses: one-interior jobs, 42 374 220 jobs on widths 20 to 80; both ends interior, 1040 box sizes (widths 20 to 48, length from ⌊9U/4⌋+1 to 3U+10): no failure. The Lean proof does not depend on these tests.</li>
+<li>Lean, earlier rules only (not rerun): 3000 random end pairs, every path passes <code>coverB</code>.</li>
+</ul>
+<p><b>Proved in Lean</b> (2026-11-27): on every box whose short side is at least 20 and whose long side is more than 9/4 times the short side, the rules return a Hamiltonian path between any two distinct colour-compatible cells (<code>longPath_sound</code>, <code>longPath_complete</code> in <code>lean/StGilbert/LongSound.lean</code>, <code>LongCompleteU.lean</code>). For ends that are both at least 2 steps from every corner, the proof follows the order in which the rules try the steps. U is the width (short side).</p>
+<ul>
+<li><b>Cut.</b> It is used when one of three rows near the middle, between s and t, leaves both parts at least max(8, ⌈(U+2)/3⌉) rows tall and is even when U is odd. When no such row exists, s and t are at most one row apart, or both are within about that many rows of the bottom, or both of the top.</li>
+<li><b>Ring.</b> Mirror the ends so that they are in the bottom half, and so that the sum of their columns is at most U − 1. A ring is used when at least 2 free columns separate the end further right from a strip along the right side about half the width wide (about a quarter wide when half does not leave those 2 columns).</li>
+<li><b>Band.</b> Otherwise one end is at most max(4, ⌊U/4⌋) + 2 columns from the left side and the other at most that many from the right side, and the band fits.</li>
+</ul>
+<p><b>No thin parts</b> (rule change, same day). Earlier versions of the rules allowed a cut to leave a part only 4 rows tall, a ring to leave 4 rows above it or a corner job 8 rows tall below it, and the one-interior top step to leave 4 rows below it. A path through a part that is t rows tall and U wide has a stretch with squared distance about U² over about t·U cells. So such parts make dilation grow with the width U, and no bound of the form C · aspect could hold. Now every part beside a cut, above a band or a ring, and below the top step is at least max(8, ⌈(U+2)/3⌉) rows tall. The corner job below a ring is at least max(8, ⌊U/6⌋) rows tall. The right column of a column split is solved without another column split, so column widths halve at most once. Completeness was re-proved for these rules; the C tests above were rerun on them with no failure.</p>
+<p>The map below shows how rarely the band and the ring are needed.</p>
+<figure>{{fig_ltmap}}<figcaption>Each panel fixes s; every other cell is a choice of t, coloured by the step the rules take. In this box the band and the ring are used only when t is in the same row as s, or when both ends are in the bottom 8 rows, since a cut leaves at least max(8, ⌈(U+2)/3⌉) = 8 rows on each side. Cells next to a corner start a one-interior job instead.</figcaption></figure>
+<p><b>Runs and dilation, proved</b> (<code>lean/StGilbert/LongMain.lean</code>, <code>stgAll_main</code>). <code>stgAll</code> is the rules' path for aspect at most 9/4 and the long-box path above. On every box with short side u ≥ 20, for any two distinct colour-compatible ends, it is a Hamiltonian path, every straight run has at most 38 cells, and every segment S with ends x, y has u · |x − y|² ≤ (2764 · u + 696 · (w + h)) · |S|. Here w + h is the half perimeter, so (w + h)/u is 1 + aspect, and the dilation is at most 2764 + 696 · (1 + aspect). Dilation has to grow with the aspect: some segment has ends about L apart and about u · L cells, for a box of length L.</p>
+<p>How the dilation proof works. The path is cut into blocks: the corner, one-interior and two-path pieces, with each two-path piece joined to the corner piece next to it. Every block is dense: for any two of its cells x, y, m · (|x − y|₁ + 1) is at most twice its number of cells, where u ≥ 294 (m + 1). A box with both sides at least m is dense in this sense; a two-path piece joined to a corner piece with sides at least c is dense when c ≥ 2m and m · (W + H + 2) ≤ c² for the two-path box W × H. A segment is a piece of one block, then whole blocks, then a piece of one block. The two pieces obey the bound of their blocks. The whole blocks have ends at most 2 · (their cells)/m apart and at most w + h apart, so their squared distance is at most 2 (w + h) · (their cells)/m. Adding the three parts gives the bound. The constants are far from tight (measured dilation of rule paths: 14.1).</p>
+<p><b>Narrow long boxes</b> (short side 4 to 19, proved, <code>lean/StGilbert/NarrowMain.lean</code>, <code>stgAny_main</code>). One block of 9 to 23 rows holds both ends (or one block around each end, with a long corner job between them when the ends are 13 or more rows apart) and is solved by <code>stgPath</code>. The parts below and above the block are covered by a snake that goes up the two left columns and down the others. It is spliced into the step between a left corner cell of the block and the cell next to it: a corner cell has only two neighbours, so a Hamiltonian path that does not end there passes through that step. The blocks are small, so straight runs stay short (at most 43 cells), and in a box this narrow every path has |x − y|² ≤ (w + h) · |S|.</p>
+
+<h2>Status</h2>
+<ul>
+<li>Proved in Lean: <code>stgPath_main</code>. For boxes with sides ≥ 4 and aspect ≤ 9/4, and any two colour-compatible ends, the path is Hamiltonian, straight runs are at most 42 cells, and dilation is at most 1390. The main theorems use the axioms propext, Classical.choice and Quot.sound. Finite checks use <code>decide +kernel</code>, never native_decide.</li>
+<li>Proved in Lean: <code>stgAll_main</code>. For boxes with short side ≥ 20 and any aspect, and any two colour-compatible ends, the path is Hamiltonian, straight runs are at most 38 cells, and u · |x − y|² ≤ (2764 · u + 696 · (w + h)) · |S| (same axioms).</li>
+<li>Proved in Lean: <code>stgAny_main</code>. For every box with both sides ≥ 4, any aspect, and any two colour-compatible ends: Hamiltonian, straight runs at most 43 cells, and the same dilation bound (same axioms).</li>
+<li>Proved in Lean: <code>stgFull_main</code> (<code>lean/StGilbert/FullMain.lean</code>). Every box, any sizes, any two distinct cells: a Hamiltonian path exists exactly when the problem is acceptable in the sense of Itai, Papadimitriou and Szwarcfiter (colours, and for a side of at most 3 a short list of forbidden cases), and then <code>stgFull</code> returns one. Boxes with a side of at most 3 are solved by a computable version of their construction (<code>ipsPath</code>, <code>lean/StGilbert/IPSCompute.lean</code>). The dilation bound holds for every box; the run bound of 43 cells for boxes with both sides ≥ 4. The whole algorithm is computable (same axioms).</li>
+<li>Reference implementations (<code>ref/</code>): JavaScript, C and Python transcriptions of <code>stgFull</code>. They give the same path as Lean on 33 504 test instances (every acceptable pair on 21 small boxes, random and targeted pairs on boxes up to 60 × 137 and 20 × 300) and on 1852 unit tests of rarely reached parts. This is testing, not proof.</li>
+<li>Not proved: straight runs in boxes with a side of at most 3 (a 2 × n box with both ends at one short side forces runs of n cells); running time of the rules. The constants are what the proofs give, not the true worst cases.</li>
+<li>Tested only: the table in section 2 (C checker, random sample), the class-E description (exhaustive over short sides 25 to 30, aspect 2.7 to 3), the long layer (tests listed in section 4).</li>
+</ul>
+</body>
+</html>

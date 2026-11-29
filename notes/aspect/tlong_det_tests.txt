@@ -1,0 +1,211 @@
+dpexh ls 9x28 jobs 1512 fail 0 | corner 56 top 1256 ringP0 108 ringBelow 0 cols 92
+dpexh lc 9x28 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 9x30 jobs 1620 fail 0 | corner 56 top 1364 ringP0 108 ringBelow 0 cols 92
+dpexh lc 9x30 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 9x32 jobs 1728 fail 0 | corner 56 top 1380 ringP0 156 ringBelow 0 cols 136
+dpexh lc 9x32 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 9x37 jobs 664 fail 0 | corner 12 top 476 ringP0 92 ringBelow 16 cols 68
+dpexh lc 9x37 jobs 12 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 9x48 jobs 2592 fail 0 | corner 56 top 1380 ringP0 384 ringBelow 584 cols 188
+dpexh lc 9x48 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 9x63 jobs 1132 fail 0 | corner 12 top 476 ringP0 124 ringBelow 452 cols 68
+dpexh lc 9x63 jobs 12 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 9x91 jobs 1636 fail 0 | corner 12 top 476 ringP0 124 ringBelow 956 cols 68
+dpexh lc 9x91 jobs 12 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 10x31 jobs 1860 fail 0 | corner 56 top 1584 ringP0 132 ringBelow 0 cols 88
+dpexh lc 10x31 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 10x33 jobs 1980 fail 0 | corner 56 top 1704 ringP0 132 ringBelow 0 cols 88
+dpexh lc 10x33 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 10x35 jobs 2100 fail 0 | corner 56 top 1764 ringP0 168 ringBelow 0 cols 112
+dpexh lc 10x35 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 10x41 jobs 2460 fail 0 | corner 56 top 1764 ringP0 384 ringBelow 72 cols 184
+dpexh lc 10x41 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 10x53 jobs 3180 fail 0 | corner 56 top 1764 ringP0 624 ringBelow 552 cols 184
+dpexh lc 10x53 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 10x70 jobs 4200 fail 0 | corner 56 top 1764 ringP0 624 ringBelow 1572 cols 184
+dpexh lc 10x70 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 10x101 jobs 6060 fail 0 | corner 56 top 1764 ringP0 624 ringBelow 3432 cols 184
+dpexh lc 10x101 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 11x34 jobs 2244 fail 0 | corner 56 top 1940 ringP0 156 ringBelow 0 cols 92
+dpexh lc 11x34 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 11x36 jobs 2376 fail 0 | corner 56 top 2072 ringP0 156 ringBelow 0 cols 92
+dpexh lc 11x36 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 11x38 jobs 2508 fail 0 | corner 56 top 2092 ringP0 224 ringBelow 0 cols 136
+dpexh lc 11x38 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 11x45 jobs 988 fail 0 | corner 12 top 716 ringP0 160 ringBelow 32 cols 68
+dpexh lc 11x45 jobs 12 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 11x58 jobs 3828 fail 0 | corner 56 top 2092 ringP0 804 ringBelow 688 cols 188
+dpexh lc 11x58 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 11x77 jobs 1692 fail 0 | corner 12 top 716 ringP0 264 ringBelow 632 cols 68
+dpexh lc 11x77 jobs 12 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 11x111 jobs 2440 fail 0 | corner 12 top 716 ringP0 264 ringBelow 1380 cols 68
+dpexh lc 11x111 jobs 12 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 12x37 jobs 2664 fail 0 | corner 56 top 2340 ringP0 180 ringBelow 0 cols 88
+dpexh lc 12x37 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 12x39 jobs 2808 fail 0 | corner 56 top 2484 ringP0 180 ringBelow 0 cols 88
+dpexh lc 12x39 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 12x41 jobs 2952 fail 0 | corner 56 top 2556 ringP0 228 ringBelow 0 cols 112
+dpexh lc 12x41 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 12x49 jobs 3528 fail 0 | corner 56 top 2556 ringP0 612 ringBelow 120 cols 184
+dpexh lc 12x49 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 12x63 jobs 4536 fail 0 | corner 56 top 2556 ringP0 1128 ringBelow 612 cols 184
+dpexh lc 12x63 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 12x84 jobs 6048 fail 0 | corner 56 top 2556 ringP0 1128 ringBelow 2124 cols 184
+dpexh lc 12x84 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 12x121 jobs 8712 fail 0 | corner 56 top 2556 ringP0 1128 ringBelow 4788 cols 184
+dpexh lc 12x121 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 13x40 jobs 3120 fail 0 | corner 56 top 2768 ringP0 204 ringBelow 0 cols 92
+dpexh lc 13x40 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 13x42 jobs 3276 fail 0 | corner 56 top 2924 ringP0 204 ringBelow 0 cols 92
+dpexh lc 13x42 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 13x44 jobs 3432 fail 0 | corner 56 top 2948 ringP0 292 ringBelow 0 cols 136
+dpexh lc 13x44 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 13x53 jobs 1376 fail 0 | corner 12 top 1004 ringP0 244 ringBelow 48 cols 68
+dpexh lc 13x53 jobs 12 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 13x68 jobs 5304 fail 0 | corner 56 top 2948 ringP0 1368 ringBelow 744 cols 188
+dpexh lc 13x68 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 13x91 jobs 2364 fail 0 | corner 12 top 1004 ringP0 452 ringBelow 828 cols 68
+dpexh lc 13x91 jobs 12 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 13x131 jobs 3404 fail 0 | corner 12 top 1004 ringP0 452 ringBelow 1868 cols 68
+dpexh lc 13x131 jobs 12 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 15x46 jobs 4140 fail 0 | corner 56 top 3740 ringP0 252 ringBelow 0 cols 92
+dpexh lc 15x46 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 15x48 jobs 4320 fail 0 | corner 56 top 3920 ringP0 252 ringBelow 0 cols 92
+dpexh lc 15x48 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 15x50 jobs 4500 fail 0 | corner 56 top 3948 ringP0 360 ringBelow 0 cols 136
+dpexh lc 15x50 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 15x61 jobs 1828 fail 0 | corner 12 top 1340 ringP0 344 ringBelow 64 cols 68
+dpexh lc 15x61 jobs 12 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 15x78 jobs 7020 fail 0 | corner 56 top 3948 ringP0 2076 ringBelow 752 cols 188
+dpexh lc 15x78 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 15x105 jobs 3148 fail 0 | corner 12 top 1340 ringP0 688 ringBelow 1040 cols 68
+dpexh lc 15x105 jobs 12 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 15x151 jobs 4528 fail 0 | corner 12 top 1340 ringP0 688 ringBelow 2420 cols 68
+dpexh lc 15x151 jobs 12 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 17x52 jobs 5304 fail 0 | corner 56 top 4856 ringP0 300 ringBelow 0 cols 92
+dpexh lc 17x52 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 17x54 jobs 5508 fail 0 | corner 56 top 5060 ringP0 300 ringBelow 0 cols 92
+dpexh lc 17x54 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 17x56 jobs 5712 fail 0 | corner 56 top 5092 ringP0 428 ringBelow 0 cols 136
+dpexh lc 17x56 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 17x69 jobs 2344 fail 0 | corner 12 top 1724 ringP0 460 ringBelow 80 cols 68
+dpexh lc 17x69 jobs 12 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 17x88 jobs 8976 fail 0 | corner 56 top 5092 ringP0 2904 ringBelow 736 cols 188
+dpexh lc 17x88 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 17x119 jobs 4044 fail 0 | corner 12 top 1724 ringP0 972 ringBelow 1268 cols 68
+dpexh lc 17x119 jobs 12 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 17x171 jobs 5812 fail 0 | corner 12 top 1724 ringP0 972 ringBelow 3036 cols 68
+dpexh lc 17x171 jobs 12 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 20x61 jobs 7320 fail 0 | corner 56 top 6804 ringP0 324 ringBelow 0 cols 136
+dpexh lc 20x61 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 20x63 jobs 7560 fail 0 | corner 56 top 7044 ringP0 324 ringBelow 0 cols 136
+dpexh lc 20x63 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 20x65 jobs 7800 fail 0 | corner 56 top 7164 ringP0 408 ringBelow 0 cols 172
+dpexh lc 20x65 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 20x81 jobs 9720 fail 0 | corner 56 top 7164 ringP0 1752 ringBelow 468 cols 280
+dpexh lc 20x81 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 20x103 jobs 12360 fail 0 | corner 56 top 7164 ringP0 3504 ringBelow 1356 cols 280
+dpexh lc 20x103 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 20x140 jobs 16800 fail 0 | corner 56 top 7164 ringP0 3924 ringBelow 5424 cols 232
+dpexh lc 20x140 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 20x201 jobs 24120 fail 0 | corner 56 top 7164 ringP0 3504 ringBelow 13116 cols 280
+dpexh lc 20x201 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 23x70 jobs 9660 fail 0 | corner 56 top 9068 ringP0 420 ringBelow 0 cols 116
+dpexh lc 23x70 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 23x72 jobs 9936 fail 0 | corner 56 top 9344 ringP0 420 ringBelow 0 cols 116
+dpexh lc 23x72 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 23x74 jobs 10212 fail 0 | corner 56 top 9388 ringP0 600 ringBelow 0 cols 168
+dpexh lc 23x74 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 23x93 jobs 4276 fail 0 | corner 12 top 3164 ringP0 856 ringBelow 160 cols 84
+dpexh lc 23x93 jobs 12 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 23x118 jobs 16284 fail 0 | corner 56 top 9388 ringP0 5352 ringBelow 1252 cols 236
+dpexh lc 23x118 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 23x161 jobs 7404 fail 0 | corner 12 top 3164 ringP0 1932 ringBelow 2212 cols 84
+dpexh lc 23x161 jobs 12 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 23x231 jobs 10624 fail 0 | corner 12 top 3164 ringP0 1932 ringBelow 5432 cols 84
+dpexh lc 23x231 jobs 12 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 26x79 jobs 12324 fail 0 | corner 56 top 11664 ringP0 468 ringBelow 0 cols 136
+dpexh lc 26x79 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 26x81 jobs 12636 fail 0 | corner 56 top 11976 ringP0 468 ringBelow 0 cols 136
+dpexh lc 26x81 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 26x83 jobs 12948 fail 0 | corner 56 top 12132 ringP0 588 ringBelow 0 cols 172
+dpexh lc 26x83 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 26x105 jobs 16380 fail 0 | corner 56 top 12132 ringP0 3228 ringBelow 648 cols 316
+dpexh lc 26x105 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 26x133 jobs 20748 fail 0 | corner 56 top 12132 ringP0 6588 ringBelow 1656 cols 316
+dpexh lc 26x133 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 26x182 jobs 28392 fail 0 | corner 56 top 12132 ringP0 7176 ringBelow 8712 cols 316
+dpexh lc 26x182 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 26x261 jobs 40716 fail 0 | corner 56 top 12132 ringP0 7176 ringBelow 21036 cols 316
+dpexh lc 26x261 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 29x88 jobs 15312 fail 0 | corner 56 top 14576 ringP0 516 ringBelow 0 cols 164
+dpexh lc 29x88 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 29x90 jobs 15660 fail 0 | corner 56 top 14924 ringP0 516 ringBelow 0 cols 164
+dpexh lc 29x90 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 29x92 jobs 16008 fail 0 | corner 56 top 14980 ringP0 736 ringBelow 0 cols 236
+dpexh lc 29x92 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 29x117 jobs 6784 fail 0 | corner 12 top 5036 ringP0 1312 ringBelow 280 cols 144
+dpexh lc 29x117 jobs 12 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 29x148 jobs 25752 fail 0 | corner 56 top 14980 ringP0 8128 ringBelow 2172 cols 416
+dpexh lc 29x148 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 29x203 jobs 11772 fail 0 | corner 12 top 5036 ringP0 2892 ringBelow 3688 cols 144
+dpexh lc 29x203 jobs 12 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 29x291 jobs 16876 fail 0 | corner 12 top 5036 ringP0 2892 ringBelow 8792 cols 144
+dpexh lc 29x291 jobs 12 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 33x100 jobs 19800 fail 0 | corner 56 top 18968 ringP0 588 ringBelow 0 cols 188
+dpexh lc 33x100 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 33x102 jobs 20196 fail 0 | corner 56 top 19364 ringP0 588 ringBelow 0 cols 188
+dpexh lc 33x102 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 33x104 jobs 20592 fail 0 | corner 56 top 19428 ringP0 836 ringBelow 0 cols 272
+dpexh lc 33x104 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 33x133 jobs 8776 fail 0 | corner 12 top 6524 ringP0 1692 ringBelow 372 cols 176
+dpexh lc 33x133 jobs 12 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 33x168 jobs 33264 fail 0 | corner 56 top 19428 ringP0 10436 ringBelow 2784 cols 560
+dpexh lc 33x168 jobs 56 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 33x231 jobs 15244 fail 0 | corner 12 top 6524 ringP0 3684 ringBelow 4848 cols 176
+dpexh lc 33x231 jobs 12 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dpexh ls 33x331 jobs 21844 fail 0 | corner 12 top 6524 ringP0 3684 ringBelow 11448 cols 176
+dpexh lc 33x331 jobs 12 fail 0 | corner 0 top 0 ringP0 0 ringBelow 0 cols 0
+dexh 20x46 states 211600 fail 0 split 199578 band 4654 ring 1884 one-near-corner 5484
+dexh 20x50 states 250000 fail 0 split 237098 band 4891 ring 2047 one-near-corner 5964
+dexh 20x60 states 360000 fail 0 split 344898 band 5451 ring 2487 one-near-corner 7164
+dexh 20x61 states 372100 fail 0 split 356778 band 5512 ring 2526 one-near-corner 7284
+dexh 20x81 states 656100 fail 0 split 636378 band 6632 ring 3406 one-near-corner 9684
+dexh 20x100 states 1000000 fail 0 split 976098 band 7691 ring 4247 one-near-corner 11964
+dexh 21x49 states 132355 fail 0 split 126614 band 2814 ring 877 one-near-corner 2050
+dexh 21x52 states 298116 fail 0 split 281468 band 6962 ring 3170 one-near-corner 6516
+dexh 21x63 states 218791 fail 0 split 211762 band 3241 ring 1150 one-near-corner 2638
+dexh 21x64 states 451584 fail 0 split 431492 band 8090 ring 3974 one-near-corner 8028
+dexh 21x85 states 398278 fail 0 split 389225 band 3901 ring 1590 one-near-corner 3562
+dexh 21x105 states 607753 fail 0 split 596860 band 4501 ring 1990 one-near-corner 4402
+dexh 22x51 states 314721 fail 0 split 299460 band 6339 ring 2226 one-near-corner 6696
+dexh 22x55 states 366025 fail 0 split 349752 band 6680 ring 2369 one-near-corner 7224
+dexh 22x66 states 527076 fail 0 split 508020 band 7469 ring 2911 one-near-corner 8676
+dexh 22x67 states 543169 fail 0 split 523860 band 7569 ring 2932 one-near-corner 8808
+dexh 22x89 states 958441 fail 0 split 933566 band 9175 ring 3988 one-near-corner 11712
+dexh 22x110 states 1464100 fail 0 split 1433912 band 10681 ring 5023 one-near-corner 14484
+dexh 23x53 states 185745 fail 0 split 178603 band 3663 ring 1049 one-near-corner 2430
+dexh 23x57 states 214840 fail 0 split 207272 band 3817 ring 1137 one-near-corner 2614
+dexh 23x69 states 314821 fail 0 split 305975 band 4293 ring 1387 one-near-corner 3166
+dexh 23x70 states 648025 fail 0 split 622692 band 10874 ring 4835 one-near-corner 9624
+dexh 23x93 states 571915 fail 0 split 560513 band 5217 ring 1915 one-near-corner 4270
+dexh 23x115 states 874503 fail 0 split 860758 band 6064 ring 2399 one-near-corner 5282
+dexh 24x55 states 435600 fail 0 split 416898 band 8162 ring 2656 one-near-corner 7884
+dexh 24x60 states 518400 fail 0 split 498258 band 8656 ring 2882 one-near-corner 8604
+dexh 24x72 states 746496 fail 0 split 722898 band 9784 ring 3482 one-near-corner 10332
+dexh 24x73 states 767376 fail 0 split 743490 band 9876 ring 3534 one-near-corner 10476
+dexh 24x97 states 1354896 fail 0 split 1324098 band 12084 ring 4782 one-near-corner 13932
+dexh 24x120 states 2073600 fail 0 split 2036178 band 14200 ring 5978 one-near-corner 17244
+dexh 25x58 states 525625 fail 0 split 500927 band 11679 ring 4355 one-near-corner 8664
+dexh 25x62 states 600625 fail 0 split 574411 band 12335 ring 4615 one-near-corner 9264
+dexh 25x75 states 439453 fail 0 split 428469 band 5581 ring 1661 one-near-corner 3742
+dexh 25x76 states 902500 fail 0 split 870980 band 14435 ring 5721 one-near-corner 11364
+dexh 25x101 states 796953 fail 0 split 782797 band 6829 ring 2285 one-near-corner 5042
+dexh 25x125 states 1220703 fail 0 split 1203619 band 7981 ring 2861 one-near-corner 6242
+dexh 26x60 states 608400 fail 0 split 585278 band 10607 ring 3191 one-near-corner 9324
+dexh 26x65 states 714025 fail 0 split 689278 band 11208 ring 3435 one-near-corner 10104
+dexh 26x78 states 1028196 fail 0 split 999224 band 12765 ring 4075 one-near-corner 12132
+dexh 26x79 states 1054729 fail 0 split 1025432 band 12878 ring 4131 one-near-corner 12288
+dexh 26x105 states 1863225 fail 0 split 1825478 band 15816 ring 5587 one-near-corner 16344
+dexh 26x130 states 2856100 fail 0 split 2810228 band 18641 ring 6987 one-near-corner 20244
+done

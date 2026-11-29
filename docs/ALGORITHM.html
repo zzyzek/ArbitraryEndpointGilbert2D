@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The st-Gilbert (v5_stable) Algorithm</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="layout">
+  <nav class="toc" id="TOC" role="doc-toc" aria-label="Table of Contents">
+    <div class="toc-title">Contents</div>
+    <ul>
+    <li><a href="#overview-architecture"
+    id="toc-overview-architecture">1. Overview &amp;
+    Architecture</a></li>
+    <li><a href="#top-level-dispatch-shared-conventions-parity"
+    id="toc-top-level-dispatch-shared-conventions-parity">2. Top-Level
+    Dispatch, Shared Conventions &amp; Parity</a></li>
+    <li><a href="#corner-jobs-stpath" id="toc-corner-jobs-stpath">3.
+    Corner Jobs (<code>stPath</code>)</a></li>
+    <li><a href="#one-interior-endpoint-onepath-s-and-z-jobs"
+    id="toc-one-interior-endpoint-onepath-s-and-z-jobs">4. One Interior
+    Endpoint (<code>onePath</code>: S and Z Jobs)</a></li>
+    <li><a href="#two-interior-endpoints-tcan-and-two-path-w-jobs"
+    id="toc-two-interior-endpoints-tcan-and-two-path-w-jobs">5. Two
+    Interior Endpoints (<code>tCan</code> and Two-Path W Jobs)</a></li>
+    <li><a href="#long-thick-boxes-longpath-min-ge-20-aspect-94"
+    id="toc-long-thick-boxes-longpath-min-ge-20-aspect-94">6. Long Thick
+    Boxes (<code>longPath</code>,
+    <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mo>≥</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">\min \ge 20</annotation></semantics></math>,
+    aspect
+    <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mn>9</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">&gt; 9/4</annotation></semantics></math>)</a></li>
+    <li><a href="#long-narrow-boxes-narrowpath-4-le-min-le-19-aspect-94"
+    id="toc-long-narrow-boxes-narrowpath-4-le-min-le-19-aspect-94">7.
+    Long Narrow Boxes (<code>narrowPath</code>,
+    <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>≤</mo><mo>min</mo><mo>≤</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">4 \le \min \le 19</annotation></semantics></math>,
+    aspect
+    <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mn>9</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">&gt; 9/4</annotation></semantics></math>)</a></li>
+    <li><a href="#base-case-leaf-tables-ips-fallback"
+    id="toc-base-case-leaf-tables-ips-fallback">8. Base-Case Leaf Tables
+    &amp; IPS Fallback</a></li>
+    <li><a href="#proved-guarantees-implementation-checklist"
+    id="toc-proved-guarantees-implementation-checklist">9. Proved
+    Guarantees &amp; Implementation Checklist</a></li>
+    </ul>
+  </nav>
+  <main>
+    <header class="doc-header">
+      <h1>The st-Gilbert (v5_stable) Algorithm</h1>
+      <p class="subtitle">Constructing Hilbert-like space-filling curves
+between arbitrary endpoints on any 2D integer grid</p>
+    </header>
+<p>The <strong>st-Gilbert (<code>v5_stable</code>)</strong> algorithm
+constructs a Hamiltonian path between any acceptable pair of endpoints
+on any 2D integer grid, with formally proved bounds on straight runs,
+turn density, and Euclidean dilation. Each section gives a conceptual
+overview illustrated by figures, followed by an <strong>Implementation
+Details</strong> box containing exact thresholds, cut formulas, and
+identifiers from the Lean 4 specification (<code>lean/StGilbert/</code>)
+and reference implementations (<code>ref/</code>).</p>
+<p>All figures showing real curves are generated from
+<code>ref/c/stgfull</code> by <a
+href="gen_figures.py"><code>gen_figures.py</code></a> with exact sub-box
+boundaries and junction crossings overlaid.</p>
+<hr />
+<h2 id="overview-architecture">1. Overview &amp; Architecture</h2>
+<h3 id="goal-and-space-filling-properties">Goal and Space-Filling
+Properties</h3>
+<p>The goal is to construct an arbitrary-endpoint analogue of the 2D
+Hilbert curve: a <strong>Hamiltonian path</strong> on any
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>×</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">w \times h</annotation></semantics></math>
+integer grid from start cell
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+to end cell
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+(visiting every cell once via unit horizontal and vertical steps) that
+also functions as a <strong>discrete space-filling curve</strong> with
+four properties (defined formally with proved bounds in <a
+href="#proved-guarantees-implementation-checklist">Section 9</a>):</p>
+<ol type="1">
+<li><strong>Spatial locality (bounded dilation):</strong> Cells that are
+close along the 1D curve remain close in 2D Euclidean distance; every
+contiguous segment of length
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+stays within a diameter of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msqrt><mi>L</mi></msqrt><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\sqrt{L})</annotation></semantics></math>
+on bounded-aspect rectangles.</li>
+<li><strong>Short straight runs and high turn density:</strong> The
+curve turns frequently (75%–80% of moves on typical grids, near the 2D
+Hilbert curve’s 75%), keeping both maximum and average straight-run
+lengths small.</li>
+<li><strong>Exact 2D Hilbert identity:</strong> On every power-of-two
+square
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>k</mi></msup><mo>×</mo><msup><mn>2</mn><mi>k</mi></msup></mrow><annotation encoding="application/x-tex">2^k \times 2^k</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">k \ge 2</annotation></semantics></math>)
+with endpoints
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0, 0)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><msup><mn>2</mn><mi>k</mi></msup><mo>−</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2^k - 1, 0)</annotation></semantics></math>,
+the output is identical to the classic 2D Hilbert curve.</li>
+<li><strong>Localized endpoint disruption and stability:</strong>
+Routing around interior endpoints stays confined to a small sub-region
+around
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
+leaving the bulk of the grid Hilbert-like and keeping most edges
+unchanged under small shifts of size or endpoints.</li>
+</ol>
+<figure>
+<img src="figs/fig_sfc_vs_snake.svg"
+alt="Comparison on 16x16 between a column-by-column Hamiltonian snake (grid-length runs, poor 2D locality) and st-Gilbert v5_stable (Hilbert-like space-filling curve with maxRun = 4, 80% turns, and D2 = 4.32)." />
+<figcaption aria-hidden="true">Comparison on 16x16 between a
+column-by-column Hamiltonian snake (grid-length runs, poor 2D locality)
+and st-Gilbert v5_stable (Hilbert-like space-filling curve with maxRun =
+4, 80% turns, and D2 = 4.32).</figcaption>
+</figure>
+<figure>
+<img src="figs/fig11_stability_endpoints.svg"
+alt="Stability and defect localization: moving endpoint t inward from an exact 16x16 Hilbert curve confines changes to the sub-quadrant containing t, preserving 90%–99.6% of bulk edges." />
+<figcaption aria-hidden="true">Stability and defect localization: moving
+endpoint t inward from an exact 16x16 Hilbert curve confines changes to
+the sub-quadrant containing t, preserving 90%–99.6% of bulk
+edges.</figcaption>
+</figure>
+<h3 id="existence-criterion">Existence Criterion</h3>
+<p>Colour the grid like a checkerboard: cell
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y)</annotation></semantics></math>
+is <strong>dark</strong> when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">x + y</annotation></semantics></math>
+is even and <strong>light</strong> when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">x + y</annotation></semantics></math>
+is odd. Because every unit step alternates colours, a Hamiltonian path
+from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+requires <strong>colour compatibility</strong>:</p>
+<ul>
+<li><strong>Odd total area
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>⋅</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">w \cdot h</annotation></semantics></math>
+odd):</strong> dark cells outnumber light cells by one, so both
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+must be dark (the colour of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0, 0)</annotation></semantics></math>).</li>
+<li><strong>Even total area
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>⋅</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">w \cdot h</annotation></semantics></math>
+even):</strong> dark and light cells are equal, so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+must have opposite colours.</li>
+</ul>
+<p>For all grids with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>≥</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">w \ge 4</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>≥</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">h \ge 4</annotation></semantics></math>,
+colour compatibility is both necessary and sufficient. For grids with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\min(w, h) \le 3</annotation></semantics></math>,
+Itai, Papadimitriou, and Szwarcfiter (1982; <strong>IPS</strong>) showed
+that a finite family of thin-strip separation obstructions must also be
+excluded.</p>
+<figure>
+<img src="figs/fig01_checkerboard_parity.svg"
+alt="Checkerboard colour compatibility on odd and even grids, alongside a thin-strip IPS obstruction on 2x6." />
+<figcaption aria-hidden="true">Checkerboard colour compatibility on odd
+and even grids, alongside a thin-strip IPS obstruction on
+2x6.</figcaption>
+</figure>
+<h3 id="the-four-building-block-job-types">The Four Building-Block Job
+Types</h3>
+<p>The algorithm recursively partitions a rectangle into well-shaped
+sub-rectangles so that almost the entire grid becomes simple
+corner-to-corner Hilbert-like blocks. Every recursive call in the core
+solver is one of four job types:</p>
+<figure>
+<img src="figs/fig00_four_job_types.svg"
+alt="The four building-block job types: recursive cuts reduce every sub-problem down toward Corner jobs." />
+<figcaption aria-hidden="true">The four building-block job types:
+recursive cuts reduce every sub-problem down toward Corner
+jobs.</figcaption>
+</figure>
+<ol type="1">
+<li><strong>Corner job</strong> <em>(blue)</em> — both endpoints lie
+within Manhattan distance 1 of two distinct corners. This is the Hilbert
+workhorse that fills the bulk of the grid.</li>
+<li><strong>One-interior job</strong> <em>(green)</em> — one endpoint
+lies within distance 1 of a corner; the other lies anywhere inside.</li>
+<li><strong>Two-interior job</strong> <em>(indigo)</em> — both endpoints
+lie anywhere inside.</li>
+<li><strong>Two-path job</strong> <em>(amber)</em> — an even-area box
+covered by two disjoint paths connecting the two endpoints to two border
+<strong>ports</strong> near opposite corners.</li>
+</ol>
+<h3 id="ports-and-free-pairing">Ports and Free Pairing</h3>
+<p>When both endpoints
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+sit close together in one corner of a box, isolating them inside a
+corner quadrant
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>
+allows the outer L-shaped 3/4 of the box to be filled by two Corner jobs
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mn>1</mn></msub><annotation encoding="application/x-tex">R_1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mn>2</mn></msub><annotation encoding="application/x-tex">R_2</annotation></semantics></math>).
+The complete path starts at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+inside
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>,
+exits
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>
+through a border cell (<strong>port A</strong> or <strong>port
+B</strong>), traverses the outer bridge
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">R_1 + R_2</annotation></semantics></math>,
+re-enters
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>
+through the other port, and finishes at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>.</p>
+<p>Because the outer bridge
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mn>1</mn></msub><mo>→</mo><msub><mi>R</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">R_1 \to R_2</annotation></semantics></math>
+is an undirected Hamiltonian path between the cells adjacent to port A
+and port B, it can be traversed in either direction. The two-path solver
+is therefore free to choose whichever endpoint-to-port pairing succeeds
+and return a boolean <strong>pairing flag</strong>:</p>
+<ul>
+<li><strong><code>flag = false</code></strong>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>→</mo><mtext mathvariant="normal">port A</mtext></mrow><annotation encoding="application/x-tex">s \to \text{port A}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">port B</mtext><mo>→</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">\text{port B} \to t</annotation></semantics></math>):
+the caller glues the outer bridge <strong>forward</strong>, yielding
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mn>2</mn></msub><mo>+</mo><msub><mi>P</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">P_1 + R_1 + R_2 + P_2</annotation></semantics></math>.</li>
+<li><strong><code>flag = true</code></strong>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>→</mo><mtext mathvariant="normal">port B</mtext></mrow><annotation encoding="application/x-tex">s \to \text{port B}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">port A</mtext><mo>→</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">\text{port A} \to t</annotation></semantics></math>):
+the caller glues the outer bridge <strong>in reverse</strong>, yielding
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mn>1</mn></msub><mo>+</mo><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">v</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>R</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">v</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>R</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>P</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">P_1 + \mathrm{rev}(R_2) + \mathrm{rev}(R_1) + P_2</annotation></semantics></math>.</li>
+</ul>
+<figure>
+<img src="figs/fig_ports_and_pairing.svg"
+alt="Ports are the two doorway cells linking a zoomed quadrant Q to the outer corner bridge R1 + R2. The returned pairing flag selects whether the outer bridge is glued forward (flag = false) or reversed (flag = true)." />
+<figcaption aria-hidden="true">Ports are the two doorway cells linking a
+zoomed quadrant Q to the outer corner bridge R1 + R2. The returned
+pairing flag selects whether the outer bridge is glued forward (flag =
+false) or reversed (flag = true).</figcaption>
+</figure>
+<p>Allowing free pairing eliminates the crossing obstructions of general
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">k = 2</annotation></semantics></math>
+Zig-Zag Numberlink, leaving a small closed set of geometric rules proved
+complete in Lean.</p>
+<h3 id="the-three-universal-moves">The Three Universal Moves</h3>
+<p>Every decomposition in the core layers is one of three geometric
+moves:</p>
+<figure>
+<img src="figs/fig_moves.svg"
+alt="The three universal moves: Separate cuts between s and t; Zoom fences close ends into a 2-path quadrant; Peel slices an empty side off a 2-path box to shrink it toward Separate." />
+<figcaption aria-hidden="true">The three universal moves: Separate cuts
+between s and t; Zoom fences close ends into a 2-path quadrant; Peel
+slices an empty side off a 2-path box to shrink it toward
+Separate.</figcaption>
+</figure>
+<ol type="1">
+<li><strong>Separate (<code>sep</code>):</strong> Cut straight across
+the box with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+on opposite sides.
+<ul>
+<li>In a <strong>1-path</strong> job, the path crosses the cut once at a
+corner junction, producing two simpler 1-path jobs.</li>
+<li>In a <strong>2-path</strong> job, zero edges cross the cut: each
+half already holds one endpoint and one port, so the 2-path recursion
+terminates directly into two independent 1-path jobs and fixes the
+pairing flag.</li>
+</ul></li>
+<li><strong>Zoom (<code>zoom</code>):</strong> Fence clustered endpoints
+inside an even-area corner quadrant as a <strong>2-path job</strong>,
+covering the remaining 3/4 of the box with two Corner jobs.</li>
+<li><strong>Peel (<code>peel</code>):</strong> Inside a 2-path job where
+both endpoints lie on the same side of a cut, slice off the empty
+even-area side (holding one port) as a Corner job, shift that port
+inward onto the cut line with the same checkerboard colour, and recurse
+on the smaller 2-path box until <code>sep</code> separates the
+endpoints.</li>
+</ol>
+<hr />
+<h2 id="top-level-dispatch-shared-conventions-parity">2. Top-Level
+Dispatch, Shared Conventions &amp; Parity</h2>
+<h3 id="section-overview">Section Overview</h3>
+<p>This section defines the top-level dispatch of
+<code>stgFull(B, s, t)</code> across four grid-shape regimes, the three
+geometric conventions shared by all core layers, and how odd-area boxes
+and corner proximity are handled uniformly across the recursion.</p>
+<h3 id="four-shape-regimes">Four Shape Regimes</h3>
+<p>The entry point <code>stgFull(B, s, t)</code> partitions all grid
+shapes by short side
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">u = \min(w, h)</annotation></semantics></math>
+and aspect ratio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\alpha = \max(w, h) / \min(w, h)</annotation></semantics></math>:</p>
+<figure>
+<img src="figs/fig02_dispatch_map.svg"
+alt="Top-level dispatch regimes of stgFull in (short side, aspect ratio) space, with proved run and dilation bounds per regime." />
+<figcaption aria-hidden="true">Top-level dispatch regimes of stgFull in
+(short side, aspect ratio) space, with proved run and dilation bounds
+per regime.</figcaption>
+</figure>
+<ol type="1">
+<li><strong>Thin strips
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>≤</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">u \le 3</annotation></semantics></math>):</strong>
+Solved by the constructive IPS solver (<code>ipsBox</code>, Section 8).
+Thin strips can force straight runs equal to the strip length, so
+constant run bounds apply only for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>≥</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">u \ge 4</annotation></semantics></math>.</li>
+<li><strong>Near-square
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>≥</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">u \ge 4</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>≤</mo><mn>9</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\alpha \le 9/4</annotation></semantics></math>):</strong>
+Solved by the core recursive rules (Sections 3–5). For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>≥</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">u \ge 20</annotation></semantics></math>,
+these rules are proved complete with zero fallback; for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>≤</mo><mi>u</mi><mo>≤</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">4 \le u \le 19</annotation></semantics></math>,
+any state where the two-interior rules return empty falls back to
+<code>ipsBox</code>.</li>
+<li><strong>Long and thick
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>≥</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">u \ge 20</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>&gt;</mo><mn>9</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\alpha &gt; 9/4</annotation></semantics></math>):</strong>
+Solved by <code>longPath</code> (Section 6), which decomposes the
+elongated box into near-square pieces of aspect
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\le 3</annotation></semantics></math>
+handled by the core rules.</li>
+<li><strong>Long and narrow
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>≤</mo><mi>u</mi><mo>≤</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">4 \le u \le 19</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>&gt;</mo><mn>9</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\alpha &gt; 9/4</annotation></semantics></math>):</strong>
+Solved by <code>narrowPath</code> (Section 7), which solves a core block
+around
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+and splices tiled Hilbert-like excursions onto the empty ends.</li>
+</ol>
+<pre class="text"><code>stgFull(B, s, t)
+ ├── min(w, h) &lt;= 3  ─────────────────────────────► ipsBox(B, s, t)       [Section 8]
+ └── min(w, h) &gt;= 4
+      ├── aspect &lt;= 9/4 (4w &lt;= 9h and 4h &lt;= 9w) ──► stgPath(B, s, t)
+      │    ├── Both ends near corners ────────────► Corner job            [Section 3]
+      │    ├── One end near a corner ─────────────► One-interior job      [Section 4]
+      │    ├── Both ends interior ────────────────► Two-interior job      [Section 5]
+      │    └── Fallback (only possible if min&lt;20) ► ipsBox(B, s, t)       [Section 8]
+      ├── aspect &gt; 9/4 and min(w, h) &gt;= 20 ───────► longPath(B, s, t)     [Section 6]
+      └── aspect &gt; 9/4 and 4 &lt;= min(w, h) &lt;= 19 ──► narrowPath(B, s, t)   [Section 7]</code></pre>
+<h3 id="three-shared-conventions">Three Shared Conventions</h3>
+<figure>
+<img src="figs/fig_conventions.svg"
+alt="The three shared conventions: (1) well-shaped sub-boxes (sides &gt;= 4, aspect &lt;= 3); (2) 2-cell corner junctions matching checkerboard parity; (3) centered middle-out cuts in [L/3, 2L/3]." />
+<figcaption aria-hidden="true">The three shared conventions: (1)
+well-shaped sub-boxes (sides &gt;= 4, aspect &lt;= 3); (2) 2-cell corner
+junctions matching checkerboard parity; (3) centered middle-out cuts in
+[L/3, 2L/3].</figcaption>
+</figure>
+<ol type="1">
+<li><strong>Well-shaped sub-boxes (<code>ShapeOK</code>):</strong> Every
+recursive piece in Sections 3–5 satisfies
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\min(w, h) \ge 4</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mn>3</mn><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\max(w, h) \le 3\min(w, h)</annotation></semantics></math>.
+Keeping all pieces well-shaped bounds both straight runs and Euclidean
+dilation.</li>
+<li><strong>Parity-matching junctions (<code>pickC</code> /
+<code>flipK</code>):</strong> Every cut crossing near a corner selects
+between the corner cell itself and its adjacent border neighbour along
+the cut (distance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\le 1</annotation></semantics></math>
+from the corner). Because these two adjacent cells have opposite
+checkerboard colours, one always matches the colour required by the
+sub-box.</li>
+<li><strong>Centered middle-out cuts (<code>midOut</code>) and canonical
+frames (<code>ffr</code>/<code>fto</code>):</strong> Cut candidates are
+ordered outward from the midpoint
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌊</mo><mi>L</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">⌋</mo><mo>,</mo><mo stretchy="false" form="prefix">⌊</mo><mi>L</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">⌋</mo><mo>+</mo><mn>1</mn><mo>,</mo><mo stretchy="false" form="prefix">⌊</mo><mi>L</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">⌋</mo><mo>−</mo><mn>1</mn><mo>,</mo><mi>…</mi></mrow><annotation encoding="application/x-tex">\lfloor L/2 \rfloor, \lfloor L/2 \rfloor+1, \lfloor L/2 \rfloor-1, \dots</annotation></semantics></math>)
+inside the middle third
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>L</mi><mi>/</mi><mn>3</mn><mo>,</mo><mn>2</mn><mi>L</mi><mi>/</mi><mn>3</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[L/3, 2L/3]</annotation></semantics></math>.
+Rules are defined once in a canonical origin box
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>U</mi><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>V</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[0, U) \times [0, V)</annotation></semantics></math>
+by transforming the box in (<code>ffr</code>) and mapping the resulting
+path back out (<code>fto</code>).</li>
+</ol>
+<h3 id="parity-of-cut-sub-boxes-and-endpoint-classification">Parity of
+Cut Sub-Boxes and Endpoint Classification</h3>
+<ul>
+<li><strong>Odd-area and even-area boxes:</strong> Every acceptable
+input grid — odd or even — is solved directly. Two-path boxes (Z and W)
+and peeled outer slices always have <strong>even area</strong> because
+the algorithm chooses an even cut coordinate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+when creating them. On an odd-area parent box
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+both odd), cutting an even quadrant leaves the oddness in one outer
+1-path Corner box, where odd area is handled directly by choosing an
+even cut along the opposite axis. Requiring even area on two-path boxes
+and peeled slices guarantees that every peeled Corner box works for both
+port colours, enabling colour-blind peeling (Section 4).</li>
+<li><strong>Corner proximity as recursion progress:</strong> Endpoint
+proximity to corners (Manhattan distance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\le 1</annotation></semantics></math>)
+classifies every near-square job into one of three tiers: 2 corner ends
+(Corner job), 1 corner end (One-interior job), or 0 corner ends
+(Two-interior job). Every cut places its new crossing junction within
+distance 1 of a corner of each child box, strictly reducing the count of
+interior endpoints
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>→</mo><mn>1</mn><mo>→</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">2 \to 1 \to 0</annotation></semantics></math>).</li>
+</ul>
+<hr />
+<h2 id="corner-jobs-stpath">3. Corner Jobs (<code>stPath</code>)</h2>
+<h3 id="section-overview-1">Section Overview</h3>
+<p>Corner jobs cover any well-shaped box (<code>ShapeOK</code>) with
+endpoints
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>,</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a, b</annotation></semantics></math>
+within distance 1 of two distinct corners. After normalizing orientation
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>≤</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">h \le w</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+on the left edge, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+at bottom-left if both ends are on the left), boxes with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>≤</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">w \le 11</annotation></semantics></math>
+return a stored Hilbert-like leaf path from <code>tab1</code>. Larger
+boxes
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>≥</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">w \ge 12</annotation></semantics></math>)
+apply one of three cuts into smaller well-shaped Corner jobs, rounding
+the cut to an even integer whenever the perpendicular side is odd so
+every child remains colour-compatible.</p>
+<h3 id="the-three-control-paths">The Three Control Paths</h3>
+<figure>
+<img src="figs/fig03_corner_rules.svg"
+alt="Layer 1 (stPath) corner job decomposition rules on real v5_stable curves: Rule 3 (bottom and transposed left), Rule 1 (vertical bisection), and Rule 2b (elongated strip U-turn)." />
+<figcaption aria-hidden="true">Layer 1 (stPath) corner job decomposition
+rules on real v5_stable curves: Rule 3 (bottom and transposed left),
+Rule 1 (vertical bisection), and Rule 2b (elongated strip
+U-turn).</figcaption>
+</figure>
+<ol type="1">
+<li><strong>Near-square U-turn (Rule 3, panels a &amp; b):</strong>
+Applies when both ends lie on the same edge (bottom, top, or left) and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>w</mi><mo>≤</mo><mn>3</mn><mi>h</mi></mrow><annotation encoding="application/x-tex">2w \le 3h</annotation></semantics></math>.
+Splits into three Corner boxes forming a Hilbert U-turn: two lower boxes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mn>1</mn></msub><mo>,</mo><msub><mi>B</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">B_1, B_3</annotation></semantics></math>
+flanking a full-span opposite half
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mn>2</mn></msub><annotation encoding="application/x-tex">B_2</annotation></semantics></math>.
+Ends on the left edge apply this rule in the transposed frame; ends on
+the top edge mirror vertically first.</li>
+<li><strong>Vertical bisection (Rule 1, panel c):</strong> Applies when
+the ends lie on opposite sides (left and right) and Rule 3 is inactive
+(either
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>w</mi><mo>&gt;</mo><mn>3</mn><mi>h</mi></mrow><annotation encoding="application/x-tex">2w &gt; 3h</annotation></semantics></math>
+or the ends sit at diagonally opposite corners). Splits vertically near
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">w/2</annotation></semantics></math>
+and crosses once near the bottom of the cut.</li>
+<li><strong>Elongated strip U-turn (Rule 2b, panel d):</strong> Applies
+when both ends lie on the same short side (left edge) and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>w</mi><mo>&gt;</mo><mn>3</mn><mi>h</mi></mrow><annotation encoding="application/x-tex">2w &gt; 3h</annotation></semantics></math>.
+Slices off an even-width left strip carrying two paths
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+exiting at bottom-right,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+entering at top-right), joined across two junctions to one Corner job on
+the right remainder. Strips with both sides
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">\le 11</annotation></semantics></math>
+use stored two-path table <code>tab2</code>; larger strips split
+horizontally at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌊</mo><mi>h</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor h/2 \rfloor</annotation></semantics></math>
+into two Corner jobs.</li>
+</ol>
+<h3 id="exact-2d-hilbert-recursion">Exact 2D Hilbert Recursion</h3>
+<p>On every
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>k</mi></msup><mo>×</mo><msup><mn>2</mn><mi>k</mi></msup></mrow><annotation encoding="application/x-tex">2^k \times 2^k</annotation></semantics></math>
+square
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≥</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">k \ge 4</annotation></semantics></math>)
+with endpoints
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0, 0)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><msup><mn>2</mn><mi>k</mi></msup><mo>−</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2^k - 1, 0)</annotation></semantics></math>,
+Rule 3 cuts at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><msup><mn>2</mn><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">r = 2^{k-1}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mi>/</mi><mn>2</mn><mo>=</mo><msup><mn>2</mn><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">w/2 = 2^{k-1}</annotation></semantics></math>,
+producing two lower
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msup><mo>×</mo><msup><mn>2</mn><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">2^{k-1} \times 2^{k-1}</annotation></semantics></math>
+quadrants
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mn>0</mn></msub><mo>,</mo><msub><mi>Q</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">Q_0, Q_3</annotation></semantics></math>
+and one top rectangle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mn>2</mn></msub><annotation encoding="application/x-tex">B_2</annotation></semantics></math>
+of size
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>k</mi></msup><mo>×</mo><msup><mn>2</mn><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">2^k \times 2^{k-1}</annotation></semantics></math>.
+Because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mn>2</mn></msub><annotation encoding="application/x-tex">B_2</annotation></semantics></math>
+has aspect ratio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>&gt;</mo><mn>3</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">2 &gt; 3/2</annotation></semantics></math>
+with endpoints at its bottom corners, the next recursive call
+immediately applies <strong>Rule 1</strong> to bisect
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mn>2</mn></msub><annotation encoding="application/x-tex">B_2</annotation></semantics></math>
+vertically into the two upper quadrants
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mn>1</mn></msub><mo>,</mo><msub><mi>Q</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">Q_1, Q_2</annotation></semantics></math>.
+Together with exact Hilbert
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">4 \times 4</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>×</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">8 \times 8</annotation></semantics></math>
+leaves in <code>tab1</code>, this produces the exact 2D Hilbert curve
+for all
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">k \ge 2</annotation></semantics></math>.</p>
+<figure>
+<img src="figs/fig04_hilbert_recursion.svg"
+alt="Three-step diagram showing how 3-box Rule 3 followed by 2-box Rule 1 on the top half reproduces the exact 4-quadrant 2D Hilbert curve." />
+<figcaption aria-hidden="true">Three-step diagram showing how 3-box Rule
+3 followed by 2-box Rule 1 on the top half reproduces the exact
+4-quadrant 2D Hilbert curve.</figcaption>
+</figure>
+<blockquote>
+<p><strong>Implementation Details (Section 3 —
+<code>Corner.lean</code>):</strong> - <strong>Invariant
+<code>Inv1(B, a, b)</code>:</strong> <code>ShapeOK(B)</code>,
+<code>Compat(B, a, b)</code>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>,</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a, b</annotation></semantics></math>
+within Manhattan distance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\le 1</annotation></semantics></math>
+of two distinct corners (<code>NearC</code>). -
+<strong>Normalization:</strong> Transpose if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>&lt;</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">w &lt; h</annotation></semantics></math>;
+lookup <code>tab1</code> if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>≤</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">w \le 11</annotation></semantics></math>;
+mirror left-right (<code>refl</code>) if both ends have
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>&gt;</mo><msub><mi>x</mi><mn>0</mn></msub><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x &gt; x_0 + 1</annotation></semantics></math>;
+swap
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(a, b)</annotation></semantics></math>
+and reverse output if <code>¬First(B, a, b)</code>. - <strong>Cut
+formulas:</strong> - Rule 1: <code>cut1(w, h)</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><mi>w</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">= \lfloor w/2 \rfloor</annotation></semantics></math>,
+minus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>
+if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+odd and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌊</mo><mi>w</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor w/2 \rfloor</annotation></semantics></math>
+odd. - Rule 3: <code>r3h(h)</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mtext mathvariant="normal">largest even</mtext><mo>≤</mo><mo stretchy="false" form="prefix">⌊</mo><mi>h</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">= \text{largest even} \le \lfloor h/2 \rfloor</annotation></semantics></math>;
+bottom widths
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌊</mo><mi>w</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor w/2 \rfloor</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>−</mo><mo stretchy="false" form="prefix">⌊</mo><mi>w</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">w - \lfloor w/2 \rfloor</annotation></semantics></math>.
+- Rule 2b: <code>cs2b(w, h)</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mtext mathvariant="normal">largest even</mtext><mo>≤</mo><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mo stretchy="false" form="prefix">⌊</mo><mi>w</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">⌋</mo><mo>,</mo><mn>3</mn><mo stretchy="false" form="prefix">⌊</mo><mi>h</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">⌋</mo><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">= \text{largest even} \le \min(\lfloor w/2 \rfloor, 3\lfloor h/2 \rfloor)</annotation></semantics></math>.
+<em>(A legacy <code>Ok2a</code>/<code>case2a</code> branch remains in
+code for proof continuity, though
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>w</mi><mo>&gt;</mo><mn>3</mn><mi>h</mi></mrow><annotation encoding="application/x-tex">2w &gt; 3h</annotation></semantics></math>
+implies
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>&gt;</mo><mn>3</mn><mo stretchy="false" form="prefix">⌊</mo><mi>h</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">w &gt; 3\lfloor h/2 \rfloor</annotation></semantics></math>,
+so transposed <code>case3</code> handles every
+<code>Ok2a</code>-eligible box first.)</em> - <strong>Junction
+parity:</strong> Each crossing cell is offset by
+<code>flipK(q, p) ∈ {0, 1}</code> along the cut so the first child’s
+endpoint has colour opposite to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+(or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>).</p>
+</blockquote>
+<hr />
+<h2 id="one-interior-endpoint-onepath-s-and-z-jobs">4. One Interior
+Endpoint (<code>onePath</code>: S and Z Jobs)</h2>
+<h3 id="section-overview-2">Section Overview</h3>
+<p>One-interior jobs cover a well-shaped box where endpoint
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
+lies within distance 1 of a corner and endpoint
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+lies anywhere inside. When
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+also lies within distance 1 of another corner, the box delegates
+immediately to a Corner job (Section 3). Otherwise, the box is framed
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
+near
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0, 0)</annotation></semantics></math>
+in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>U</mi><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>V</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[0, U) \times [0, V)</annotation></semantics></math>
+and solved by mutual recursion between one-path <strong>S jobs</strong>
+and two-path <strong>Z jobs</strong>. S jobs prioritize 1-path
+reductions (<strong>L-split</strong> on near-squares,
+<strong>Separate</strong> on elongated boxes) and fall back to
+<strong>Zoom</strong> into an even-area Z quadrant when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+lies near
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>’s
+corner; Z jobs repeatedly <strong>Peel</strong> empty even sides as
+Corner jobs until a straight cut separates
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
+from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>.</p>
+<h3 id="part-a-one-path-s-jobs-pi-to-x">Part A: One-Path S Jobs
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo>→</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">\pi \to x</annotation></semantics></math>)</h3>
+<p>Small boxes
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>max</mo><mo>≤</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">\max \le 7</annotation></semantics></math>,
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>max</mo><mo>≤</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">\max \le 9</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mo>≤</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">\min \le 7</annotation></semantics></math>)
+return a stored path from <code>tabG</code>. Larger boxes try four moves
+in both the base frame and its transpose, taking the first valid
+middle-third cut:</p>
+<figure>
+<img src="figs/fig05_one_s_rules.svg"
+alt="Layer 2 (onePath) S-job control paths: lsplit (near-square priority), sep (elongated), zoom into Z, and thin-box uturn." />
+<figcaption aria-hidden="true">Layer 2 (onePath) S-job control paths:
+lsplit (near-square priority), sep (elongated), zoom into Z, and
+thin-box uturn.</figcaption>
+</figure>
+<ol type="1">
+<li><strong>L-split (<code>lsplit</code>, panel a — first on
+near-squares
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>max</mo><mo>≤</mo><mn>3</mn><mo>min</mo></mrow><annotation encoding="application/x-tex">2\max \le 3\min</annotation></semantics></math>):</strong>
+Partitions into three well-shaped pieces: two Corner jobs
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mn>1</mn></msub><annotation encoding="application/x-tex">C_1</annotation></semantics></math>
+bottom-left,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mn>2</mn></msub><annotation encoding="application/x-tex">C_2</annotation></semantics></math>
+full-height right) plus a smaller one-interior job in the top-left
+containing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>,
+preserving a Hilbert U-turn across 3/4 of the box.</li>
+<li><strong>Separate (<code>sep</code>, panel b — first on elongated
+boxes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>max</mo><mo>&gt;</mo><mn>3</mn><mo>min</mo></mrow><annotation encoding="application/x-tex">2\max &gt; 3\min</annotation></semantics></math>):</strong>
+Cuts vertically between
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+into a Corner job (holding
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>)
+and a smaller one-interior job (holding
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>),
+crossing once near either end of the cut.</li>
+<li><strong>Zoom into Z (<code>zoom</code>, panel c):</strong> When
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+lies in the bottom-left quadrant
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[0, c) \times [0, r)</annotation></semantics></math>
+(off its 4 inner port cells), selects an even-area quadrant
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>
+for a two-path <strong>Z job</strong> and covers the outer right and
+top-left boxes with Corner jobs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>R</mi></msub><mo>,</mo><msub><mi>P</mi><mi>T</mi></msub></mrow><annotation encoding="application/x-tex">P_R, P_T</annotation></semantics></math>.
+When
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>⋅</mo><mi>V</mi></mrow><annotation encoding="application/x-tex">U \cdot V</annotation></semantics></math>
+is even, both
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>R</mi></msub><annotation encoding="application/x-tex">P_R</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>T</mi></msub><annotation encoding="application/x-tex">P_T</annotation></semantics></math>
+are even; when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>⋅</mo><mi>V</mi></mrow><annotation encoding="application/x-tex">U \cdot V</annotation></semantics></math>
+is odd, one outer Corner box absorbs the oddness.</li>
+<li><strong>Thin-box U-turn (<code>uturn</code>, panel d):</strong>
+Slices off an even leaf strip holding
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+(solved by stored 2-path table <code>tabZs</code>) and attaches a Corner
+job on the right.</li>
+</ol>
+<p>A final fallback widens <code>sep</code> to the middle half of the
+side if all middle-third cuts are blocked.</p>
+<h3 id="part-b-two-path-z-jobs-inside-an-s-zoom">Part B: Two-Path Z Jobs
+(Inside an S Zoom)</h3>
+<p>An <code>S zoom</code> passes its even-area quadrant
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>
+(transposed if needed so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>≥</mo><mi>V</mi></mrow><annotation encoding="application/x-tex">U \ge V</annotation></semantics></math>)
+to a <strong>Z job</strong> with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
+near
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0, 0)</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+inside, and two border ports:
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mn>1</mn></msub><annotation encoding="application/x-tex">E_1</annotation></semantics></math></strong>
+(right edge near bottom-right) and
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mn>2</mn></msub><annotation encoding="application/x-tex">E_2</annotation></semantics></math></strong>
+(top edge near top-left). As shown in <a
+href="#ports-and-free-pairing">Ports and Free Pairing</a>, Z returns two
+disjoint paths
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>P</mi><mn>1</mn></msub><mo>,</mo><msub><mi>P</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(P_1, P_2)</annotation></semantics></math>
+and a pairing flag: - <code>flag = false</code> (<strong>H
+pairing</strong>):
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo>→</mo><msub><mi>E</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">\pi \to E_1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mn>2</mn></msub><mo>→</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">E_2 \to x</annotation></semantics></math>
+(outer bridge
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>R</mi></msub><mo>+</mo><msub><mi>P</mi><mi>T</mi></msub></mrow><annotation encoding="application/x-tex">P_R + P_T</annotation></semantics></math>
+glued <strong>forward</strong>). - <code>flag = true</code> (<strong>V
+pairing</strong>):
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo>→</mo><msub><mi>E</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\pi \to E_2</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mn>1</mn></msub><mo>→</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">E_1 \to x</annotation></semantics></math>
+(outer bridge glued <strong>in reverse</strong>).</p>
+<p>Small boxes (<code>zLeaf</code>) look up <code>tabZo</code>. Larger
+boxes take the first valid middle-third cut from five rules:</p>
+<figure>
+<img src="figs/fig06_one_z_rules.svg"
+alt="Layer 2 Z two-path decomposition rules: hsplit, vsplit, zoom, vpeel, and hpeel on canonical U x V boxes." />
+<figcaption aria-hidden="true">Layer 2 Z two-path decomposition rules:
+hsplit, vsplit, zoom, vpeel, and hpeel on canonical U x V
+boxes.</figcaption>
+</figure>
+<ul>
+<li><strong>Terminating separations (zero crossings on the
+cut):</strong>
+<ol type="1">
+<li><strong>Horizontal separate (<code>hsplit</code>):</strong> Cuts
+horizontally below
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+(bottom even). Bottom becomes a Corner job
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo>→</mo><msub><mi>E</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">\pi \to E_1</annotation></semantics></math>);
+top becomes a one-interior job
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mn>2</mn></msub><mo>→</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">E_2 \to x</annotation></semantics></math>).
+Returns <code>flag = false</code>.</li>
+<li><strong>Vertical separate (<code>vsplit</code>):</strong> Cuts
+vertically left of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+(left even). Left becomes a Corner job
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo>→</mo><msub><mi>E</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\pi \to E_2</annotation></semantics></math>);
+right becomes a one-interior job
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mn>1</mn></msub><mo>→</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">E_1 \to x</annotation></semantics></math>).
+Returns <code>flag = true</code>.</li>
+</ol></li>
+<li><strong>Shrinking peels (empty even sides solved as Corner
+jobs):</strong>
+<ol start="3" type="1">
+<li><strong>Double peel (<code>Z zoom</code>):</strong> Peels both the
+right box
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>R</mi></msub><annotation encoding="application/x-tex">P_R</annotation></semantics></math>
+and top-left box
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>T</mi></msub><annotation encoding="application/x-tex">P_T</annotation></semantics></math>
+as Corner jobs simultaneously, recursing Z on the smaller quadrant.</li>
+<li><strong>Right peel (<code>vpeel</code>):</strong> Peels the empty
+even right side as Corner job
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>R</mi></msub><annotation encoding="application/x-tex">P_R</annotation></semantics></math>,
+shifts port
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mn>1</mn></msub><annotation encoding="application/x-tex">E_1</annotation></semantics></math>
+left onto the cut line with the same colour, and recurses Z on the left
+box.</li>
+<li><strong>Top peel (<code>hpeel</code>):</strong> Peels the empty even
+top side as Corner job
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>T</mi></msub><annotation encoding="application/x-tex">P_T</annotation></semantics></math>,
+shifts port
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mn>2</mn></msub><annotation encoding="application/x-tex">E_2</annotation></semantics></math>
+down onto the cut line with the same colour, and recurses Z on the
+bottom box.</li>
+</ol></li>
+</ul>
+<p>Horizontal cuts (<code>hsplit</code>, <code>zoom</code>,
+<code>hpeel</code>) are skipped when the box is already wide
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>V</mi><mo>&lt;</mo><mn>2</mn><mi>U</mi></mrow><annotation encoding="application/x-tex">3V &lt; 2U</annotation></semantics></math>
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>&lt;</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">V &lt; 8</annotation></semantics></math>).</p>
+<h3 id="colour-bit-look-ahead-without-backtracking">Colour-Bit
+Look-Ahead Without Backtracking</h3>
+<p>At the top of <code>S zoom</code> (and <code>T zoom</code> in Section
+5), trying colour bit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a = 0</annotation></semantics></math>
+and then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">a = 1</annotation></semantics></math>
+suffices to solve the entire two-path recursion with zero internal
+backtracking:</p>
+<figure>
+<img src="figs/fig13_colour_bit_pipeline.svg"
+alt="Colour-bit propagation pipeline: bit a fixes ports (cA, cB) at the top zoom; every peel is colour-blind and preserves (cA, cB) identically down to the terminal sep or leaf, where at least one of a in {0, 1} matches." />
+<figcaption aria-hidden="true">Colour-bit propagation pipeline: bit a
+fixes ports (cA, cB) at the top zoom; every peel is colour-blind and
+preserves (cA, cB) identically down to the terminal sep or leaf, where
+at least one of a in {0, 1} matches.</figcaption>
+</figure>
+<ol type="1">
+<li><strong>Bit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+fixes both ports:</strong> Selecting bit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">a \in \{0, 1\}</annotation></semantics></math>
+picks the first port cell on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>,
+determining
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mn>1</mn></msub><annotation encoding="application/x-tex">R_1</annotation></semantics></math>’s
+adjacent entry cell;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mn>1</mn></msub><annotation encoding="application/x-tex">R_1</annotation></semantics></math>’s
+area parity determines its exit cell, fixing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mn>2</mn></msub><annotation encoding="application/x-tex">R_2</annotation></semantics></math>’s
+entry, exit, and thus the second port cell on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>.</li>
+<li><strong>Peels are colour-blind and colour-preserving:</strong> Cut
+selection inside Z (and W) depends solely on box geometry and endpoint
+positions. Each peel slices off an empty <strong>even-area</strong> side
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
+holding port
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+and selects the new inner port
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>p</mi></msub><annotation encoding="application/x-tex">n_p</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>col</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mi>p</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>col</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{col}(n_p) = \operatorname{col}(p)</annotation></semantics></math>.
+Its adjacent partner
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>j</mi><mi>c</mi></msub><annotation encoding="application/x-tex">j_c</annotation></semantics></math>
+inside
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
+has opposite colour
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mo>col</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1 - \operatorname{col}(p)</annotation></semantics></math>,
+so <code>stPath</code> succeeds on the even box
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
+for both colour bits and the shrunk child receives the exact same port
+colours.</li>
+<li><strong>Terminal compatibility:</strong> Both colour bits follow the
+identical peel tree to the same terminal <code>sep</code> or leaf. A
+terminal <code>sep</code> is compatible with at least one bit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">a \in \{0, 1\}</annotation></semantics></math>
+(both bits when the outer box was odd, one when even), and every leaf
+table entry is kernel-verified to succeed for at least one bit.</li>
+</ol>
+<blockquote>
+<p><strong>Implementation Details (Section 4 — <code>One.lean</code>,
+<code>OneLA.lean</code>):</strong> - <strong>Base predicates:</strong>
+<code>sLeaf(U, V)</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≡</mo><mo>max</mo><mo>≤</mo><mn>7</mn><mo>∨</mo><mrow><mo stretchy="true" form="prefix">(</mo><mo>max</mo><mo>≤</mo><mn>9</mn><mo>∧</mo><mo>min</mo><mo>≤</mo><mn>7</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\equiv \max \le 7 \lor (\max \le 9 \land \min \le 7)</annotation></semantics></math>;
+<code>zLeaf(U, V)</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≡</mo><mo>max</mo><mo>≤</mo><mn>7</mn><mo>∨</mo><mrow><mo stretchy="true" form="prefix">(</mo><mo>min</mo><mo>≤</mo><mn>7</mn><mo>∧</mo><mo>max</mo><mo>≤</mo><mn>8</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\equiv \max \le 7 \lor (\min \le 7 \land \max \le 8)</annotation></semantics></math>;
+<code>zWide(U, V)</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≡</mo><mn>3</mn><mi>V</mi><mo>&lt;</mo><mn>2</mn><mi>U</mi><mo>∨</mo><mi>V</mi><mo>&lt;</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">\equiv 3V &lt; 2U \lor V &lt; 8</annotation></semantics></math>.
+- <strong>S candidate order (<code>sCandsOrd</code>):</strong> -
+Near-square
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>max</mo><mo>≤</mo><mn>3</mn><mo>min</mo></mrow><annotation encoding="application/x-tex">2\max \le 3\min</annotation></semantics></math>):
+<code>lsplit</code> (<code>midREvenOrd</code> on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>,
+<code>midROrd</code> on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>)
+→ <code>sep</code> (<code>midROrd</code>) → <code>zoom</code>
+(<code>midROrd</code>) → <code>uturn</code> → fallback <code>sep</code>
+(<code>halfROrd</code>). - Elongated
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>max</mo><mo>&gt;</mo><mn>3</mn><mo>min</mo></mrow><annotation encoding="application/x-tex">2\max &gt; 3\min</annotation></semantics></math>):
+<code>sep</code> (<code>midROrd</code>, long side first) →
+<code>zoom</code> → <code>lsplit</code> → <code>uturn</code> → fallback
+<code>sep</code> (<code>halfROrd</code>). - <strong>Z candidate order
+(<code>zCandsOrd</code>):</strong> <code>hsplit</code> →
+<code>vsplit</code> → <code>zoom</code> → <code>vpeel</code> →
+<code>hpeel</code>, all cuts in <code>midROrd</code>.</p>
+</blockquote>
+<hr />
+<h2 id="two-interior-endpoints-tcan-and-two-path-w-jobs">5. Two Interior
+Endpoints (<code>tCan</code> and Two-Path W Jobs)</h2>
+<h3 id="section-overview-3">Section Overview</h3>
+<p>Two-interior jobs cover near-square boxes
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>≤</mo><mn>9</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\alpha \le 9/4</annotation></semantics></math>)
+where both
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+lie strictly away from all corners. Top-level <strong>T jobs</strong>
+(<code>tCan</code>) try a centered separating cut (<strong>T
+sep</strong>) into two one-interior jobs; when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+sit close together, they <strong>Zoom</strong> (<code>tZoom</code>) into
+an even corner quadrant as a <strong>two-path W job</strong>
+(<code>wGo</code>) so the outer 3/4 of the box remains pure Corner bulk.
+Because both endpoints are free inside W, peeling can occur from any of
+the four sides across two closed port layouts (<strong>O</strong> and
+<strong>P</strong>) until a straight cut separates
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>.</p>
+<h3 id="part-a-top-level-t-jobs-tcan">Part A: Top-Level T Jobs
+(<code>tCan</code>)</h3>
+<p><code>tCan</code> translates the box to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>U</mi><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>V</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[0, U) \times [0, V)</annotation></semantics></math>
+and executes the first succeeding candidate from a 6-pass priority list
+built from three moves:</p>
+<figure>
+<img src="figs/fig08_two_t_rules.svg"
+alt="Layer 3 (tCan) T-job control paths: centered tSep, centered tZoom isolating close endpoints into a single W quadrant, and tUturn." />
+<figcaption aria-hidden="true">Layer 3 (tCan) T-job control paths:
+centered tSep, centered tZoom isolating close endpoints into a single W
+quadrant, and tUturn.</figcaption>
+</figure>
+<ol type="1">
+<li><strong>Separate (<code>tSep</code>, panel a):</strong> Cuts
+vertically or horizontally between
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
+crossing once near a border edge into two one-interior jobs
+(<code>onePath</code>). Junction candidates try the <strong>far
+edge</strong> opposite the average transverse position of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+first, forming a Hilbert U-arch.</li>
+<li><strong>Quadrant Zoom (<code>tZoom</code>, panel b):</strong> Fences
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+inside an even corner quadrant
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[0, c) \times [0, r)</annotation></semantics></math>
+(spawning a two-path <strong>W job</strong>), covers the outer L-shape
+with two Corner jobs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mn>1</mn></msub><mo>,</mo><msub><mi>R</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">R_1, R_2</annotation></semantics></math>,
+tries both colour bits
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mtext mathvariant="normal">false</mtext><mo>,</mo><mtext mathvariant="normal">true</mtext><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">a \in \{\text{false}, \text{true}\}</annotation></semantics></math>,
+and glues
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mn>1</mn></msub><mo>→</mo><msub><mi>R</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">R_1 \to R_2</annotation></semantics></math>
+forward or reversed according to W’s returned pairing flag (as in <a
+href="#ports-and-free-pairing">Ports and Free Pairing</a>).</li>
+<li><strong>U-turn (<code>tUturn</code>, panel c):</strong> Slices off
+an empty side strip as a Corner job
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>s</mi></msub><annotation encoding="application/x-tex">R_s</annotation></semantics></math>
+and splits the remaining box perpendicular to the strip into two
+one-interior jobs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mn>0</mn></msub><mo>,</mo><msub><mi>B</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">B_0, B_1</annotation></semantics></math>.</li>
+</ol>
+<p><strong>Candidate ordering (axis stability and defect
+localization):</strong> - <strong>Axis priority:</strong> Cut the longer
+side first once aspect exceeds
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">4/3</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>U</mi><mo>&gt;</mo><mn>4</mn><mi>V</mi></mrow><annotation encoding="application/x-tex">3U &gt; 4V</annotation></semantics></math>
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>V</mi><mo>&gt;</mo><mn>4</mn><mi>U</mi></mrow><annotation encoding="application/x-tex">3V &gt; 4U</annotation></semantics></math>);
+within
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">4/3</annotation></semantics></math>,
+cut the axis with larger endpoint separation
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>s</mi><mi>y</mi></msub><mo>−</mo><msub><mi>t</mi><mi>y</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|s_y - t_y|</annotation></semantics></math>
+vs. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>s</mi><mi>x</mi></msub><mo>−</mo><msub><mi>t</mi><mi>x</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|s_x - t_x|</annotation></semantics></math>).
+- <strong>Six passes (cuts ordered <code>midOut</code>):</strong> Pass 1
+tries centered well-shaped <code>tSep</code>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>3</mn><mi>L</mi><mi>/</mi><mn>8</mn><mo>,</mo><mn>5</mn><mi>L</mi><mi>/</mi><mn>8</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">c \in [3L/8, 5L/8]</annotation></semantics></math>).
+Pass 2 tries centered well-shaped <code>tZoom</code>
+(<code>midROrd</code>), isolating close endpoints into 1/4 of the box
+while preserving 3/4 Hilbert bulk (panel b). Passes 3–6 try off-center
+well-shaped <code>tSep</code>, off-center <code>tZoom</code>, thin
+<code>tSep</code>, and <code>tUturn</code>.</p>
+<p>For every box with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>,</mo><mi>V</mi><mo>≥</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">U, V \ge 20</annotation></semantics></math>
+and aspect
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>9</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\le 9/4</annotation></semantics></math>,
+<code>tCan</code> is proved complete (zero IPS fallback).</p>
+<h3 id="part-b-two-path-w-jobs-inside-a-t-zoom-or-long-box-ring">Part B:
+Two-Path W Jobs (Inside a T Zoom or Long-Box Ring)</h3>
+<p>A <strong>W job</strong> (<code>wGo</code>) covers an even-area
+well-shaped box
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>×</mo><mi>V</mi></mrow><annotation encoding="application/x-tex">U \times V</annotation></semantics></math>
+with two disjoint paths connecting interior ends
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>,</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">s, t</annotation></semantics></math>
+to two corner ports
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>a</mi></msub><annotation encoding="application/x-tex">p_a</annotation></semantics></math>
+(near bottom-right) and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>b</mi></msub><annotation encoding="application/x-tex">p_b</annotation></semantics></math>
+(near top-left), returning
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>P</mi><mn>1</mn></msub><mo>,</mo><msub><mi>P</mi><mn>2</mn></msub><mo>,</mo><mi>f</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(P_1, P_2, f)</annotation></semantics></math>
+with free pairing flag
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>.</p>
+<p>Because both
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+are free, W peels from any of the four sides. Peeling the left edge
+moves
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>b</mi></msub><annotation encoding="application/x-tex">p_b</annotation></semantics></math>
+onto the left vertical edge, forming a parallel-port configuration. Two
+canonical port layouts close cleanly under all four peel directions:</p>
+<figure>
+<img src="figs/fig07_two_w_rules.svg"
+alt="Canonical W job layouts O and P, trapped-corner obstruction (wTrap), and the sep and peel reduction steps." />
+<figcaption aria-hidden="true">Canonical W job layouts O and P,
+trapped-corner obstruction (wTrap), and the sep and peel reduction
+steps.</figcaption>
+</figure>
+<ul>
+<li><strong>Layout O (<code>lp = false</code>):</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>a</mi></msub><annotation encoding="application/x-tex">p_a</annotation></semantics></math>
+on right edge near bottom-right;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>b</mi></msub><annotation encoding="application/x-tex">p_b</annotation></semantics></math>
+on <strong>top</strong> edge near top-left.</li>
+<li><strong>Layout P (<code>lp = true</code>):</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>a</mi></msub><annotation encoding="application/x-tex">p_a</annotation></semantics></math>
+on right edge near bottom-right;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>b</mi></msub><annotation encoding="application/x-tex">p_b</annotation></semantics></math>
+on <strong>left</strong> edge near top-left.</li>
+<li><strong>Geometric invariant (<code>InvW</code>):</strong> Even area,
+<code>ShapeOK</code>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+distinct and off all 4 port cells, no <strong>trapped corner</strong>
+adjacent to both
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+(<code>¬ wTrap</code>, panel a — a corner pinched by both ends is
+unreachable from both ports), and not one of the 10 infeasible
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">4 \times 4</annotation></semantics></math>
+Layout-O states (<code>¬ wInf</code>).</li>
+</ul>
+<p><strong>Reduction rules (using <code>sep</code> and <code>peel</code>
+only):</strong></p>
+<ol type="1">
+<li><strong>Small boxes
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mo>≤</mo><mn>9</mn><mo>,</mo><mo>max</mo><mo>≤</mo><mn>27</mn></mrow><annotation encoding="application/x-tex">\min \le 9, \max \le 27</annotation></semantics></math>):</strong>
+Lookup in <code>tabW</code>, verified against the supplied ports via
+<code>coverB</code>.</li>
+<li><strong>Separate (<code>sepx</code> / <code>sepy</code>, panel
+b):</strong> Middle-third cut separating
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+into two <code>ShapeOK</code> halves (each half even, or odd with its
+contained end matching that half’s corner colour). With zero crossings
+on the cut, each half already holds one endpoint and one port, so two
+<code>onePath</code> calls finish W and set the pairing flag
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>.</li>
+<li><strong>Peel (<code>peelx</code> / <code>peely</code>, panels c
+&amp; d):</strong> Slices off an empty even <code>ShapeOK</code> side as
+a Corner job (<code>stPath</code>), shifts its port onto the cut line
+with the same colour (as in <a
+href="#colour-bit-look-ahead-without-backtracking">Colour-Bit
+Look-Ahead</a>), and recurses into W on the ends’ half:</li>
+</ol>
+<figure>
+<img src="figs/fig12_w_peel_transitions.svg"
+alt="All four W-peel directions showing exact new port np (colour preserved), junction jc (opposite colour), corner path PR, and resulting O &lt;-&gt; P layout transition." />
+<figcaption aria-hidden="true">All four W-peel directions showing exact
+new port np (colour preserved), junction jc (opposite colour), corner
+path PR, and resulting O &lt;-&gt; P layout transition.</figcaption>
+</figure>
+<h3 id="completeness-of-sep-and-peel-on-w">Completeness of
+<code>sep</code> and <code>peel</code> on W</h3>
+<p>On every <code>InvW</code> box with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>,</mo><mi>V</mi><mo>≥</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">U, V \ge 10</annotation></semantics></math>,
+call a middle-third cut leaving two even <code>ShapeOK</code> halves a
+<strong>good cut</strong>. If any good cut separates
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
+<code>sep</code> is immediately valid. Otherwise, among the four extreme
+good cuts (leftmost, rightmost, bottommost, topmost), a peel fails only
+if an endpoint sits immediately next to that cut on a border edge
+(blocking a new port cell or forming a trapped corner). Two endpoints
+cannot simultaneously block extreme
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>-peels
+and extreme
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>-peels
+without violating <code>InvW</code> or allowing an extreme cut to
+separate them. Because every peel is colour-blind and preserves port
+colours bijectively, trying both colour bits at <code>tZoom</code> is
+guaranteed to succeed. Boxes with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mo>≤</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">\min \le 9</annotation></semantics></math>
+are finite and exhaustively kernel-verified in Lean
+(<code>TwoFinAll.lean</code>).</p>
+<blockquote>
+<p><strong>Implementation Details (Section 5 — <code>Two.lean</code>,
+<code>TwoT.lean</code>):</strong> - <strong>4-way W peel
+transitions</strong>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>p</mi></msub><annotation encoding="application/x-tex">n_p</annotation></semantics></math>
+keeps
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>col</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mtext mathvariant="normal">out</mtext></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{col}(p_{\text{out}})</annotation></semantics></math>
+via <code>pickC</code>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>j</mi><mi>c</mi></msub><annotation encoding="application/x-tex">j_c</annotation></semantics></math>
+has colour
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mo>col</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mtext mathvariant="normal">out</mtext></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">1 - \operatorname{col}(p_{\text{out}})</annotation></semantics></math>;
+<code>cGo</code> solves the peeled even box):</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Peel direction</th>
+<th>Peeled corner box
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math></th>
+<th>New port
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>p</mi></msub><annotation encoding="application/x-tex">n_p</annotation></semantics></math>
+&amp; junction
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>j</mi><mi>c</mi></msub><annotation encoding="application/x-tex">j_c</annotation></semantics></math></th>
+<th>Child frame &amp; layout</th>
+<th>Gluing
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">z&#39;</annotation></semantics></math>
+mapped back)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>peelx(c)</code>, ends <strong>right</strong>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>≤</mo><msub><mi>s</mi><mi>x</mi></msub><mo>,</mo><msub><mi>t</mi><mi>x</mi></msub></mrow><annotation encoding="application/x-tex">c \le s_x, t_x</annotation></semantics></math>)</td>
+<td>Left
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>V</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[0, c) \times [0, V)</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>b</mi></msub><mo>→</mo><msub><mi>j</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">p_b \to j_c</annotation></semantics></math>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>p</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo>,</mo><mi>V</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo>,</mo><mi>V</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">n_p \in \{(c, V-1), (c, V-2)\}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>j</mi><mi>c</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo>−</mo><mn>1</mn><mo>,</mo><msub><mi>n</mi><mrow><mi>p</mi><mo>,</mo><mi>y</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">j_c = (c-1, n_{p,y})</annotation></semantics></math></td>
+<td>Shift
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>↦</mo><mi>x</mi><mo>−</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">x \mapsto x - c</annotation></semantics></math>;
+<strong>Layout P</strong> (<code>true</code>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">f&#39;</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>P</mi><mn>1</mn></msub><mo>+</mo><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">v</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>P</mi><mi>R</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><msub><mi>P</mi><mn>2</mn></msub><mo>,</mo><mtext mathvariant="normal">true</mtext><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(P_1 + \mathrm{rev}(P_R), P_2, \text{true})</annotation></semantics></math>
+else
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>P</mi><mn>1</mn></msub><mo>,</mo><msub><mi>P</mi><mi>R</mi></msub><mo>+</mo><msub><mi>P</mi><mn>2</mn></msub><mo>,</mo><mtext mathvariant="normal">false</mtext><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(P_1, P_R + P_2, \text{false})</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td><code>peelx(c)</code>, ends <strong>left</strong>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>x</mi></msub><mo>,</mo><msub><mi>t</mi><mi>x</mi></msub><mo>&lt;</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">s_x, t_x &lt; c</annotation></semantics></math>)</td>
+<td>Right
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>c</mi><mo>,</mo><mi>U</mi><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>V</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[c, U) \times [0, V)</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>a</mi></msub><mo>→</mo><msub><mi>j</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">p_a \to j_c</annotation></semantics></math>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>p</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo>−</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo>−</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">n_p \in \{(c-1, 0), (c-1, 1)\}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>j</mi><mi>c</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo>,</mo><msub><mi>n</mi><mrow><mi>p</mi><mo>,</mo><mi>y</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">j_c = (c, n_{p,y})</annotation></semantics></math></td>
+<td>Identity; <strong>keeps <code>lp</code></strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>P</mi><mn>1</mn></msub><mo>,</mo><msub><mi>P</mi><mi>R</mi></msub><mo>+</mo><msub><mi>P</mi><mn>2</mn></msub><mo>,</mo><mtext mathvariant="normal">true</mtext><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(P_1, P_R + P_2, \text{true})</annotation></semantics></math>
+else
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>P</mi><mn>1</mn></msub><mo>+</mo><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">v</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>P</mi><mi>R</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><msub><mi>P</mi><mn>2</mn></msub><mo>,</mo><mtext mathvariant="normal">false</mtext><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(P_1 + \mathrm{rev}(P_R), P_2, \text{false})</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td><code>peely(r)</code>, ends <strong>top</strong>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≤</mo><msub><mi>s</mi><mi>y</mi></msub><mo>,</mo><msub><mi>t</mi><mi>y</mi></msub></mrow><annotation encoding="application/x-tex">r \le s_y, t_y</annotation></semantics></math>)</td>
+<td>Bottom
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>U</mi><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[0, U) \times [0, r)</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>a</mi></msub><mo>→</mo><msub><mi>j</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">p_a \to j_c</annotation></semantics></math>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>p</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>U</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>U</mi><mo>−</mo><mn>2</mn><mo>,</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">n_p \in \{(U-1, r), (U-2, r)\}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>j</mi><mi>c</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mrow><mi>p</mi><mo>,</mo><mi>x</mi></mrow></msub><mo>,</mo><mi>r</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">j_c = (n_{p,x}, r-1)</annotation></semantics></math></td>
+<td>Frame
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">p</mi></mrow><mo>,</mo><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">p</mi></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">w</mi></mrow><mo>=</mo><mo>¬</mo><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">p</mi></mrow></mrow><annotation encoding="application/x-tex">k=(\mathrm{lp},\mathrm{lp}), \mathrm{sw}=\neg\mathrm{lp}</annotation></semantics></math>;
+<strong>flips <code>!lp</code></strong>, ports
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">r</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mi>b</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">r</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mi>p</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\mathrm{ffr}(p_b), \mathrm{ffr}(n_p))</annotation></semantics></math></td>
+<td>Flag inverts:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">f&#39;</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>P</mi><mn>1</mn></msub><mo>+</mo><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">v</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>P</mi><mi>R</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><msub><mi>P</mi><mn>2</mn></msub><mo>,</mo><mtext mathvariant="normal">false</mtext><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(P_1 + \mathrm{rev}(P_R), P_2, \text{false})</annotation></semantics></math>
+else
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>P</mi><mn>1</mn></msub><mo>,</mo><msub><mi>P</mi><mi>R</mi></msub><mo>+</mo><msub><mi>P</mi><mn>2</mn></msub><mo>,</mo><mtext mathvariant="normal">true</mtext><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(P_1, P_R + P_2, \text{true})</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td><code>peely(r)</code>, ends <strong>bottom</strong>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>y</mi></msub><mo>,</mo><msub><mi>t</mi><mi>y</mi></msub><mo>&lt;</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">s_y, t_y &lt; r</annotation></semantics></math>)</td>
+<td>Top
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>U</mi><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mo stretchy="false" form="prefix">[</mo><mi>r</mi><mo>,</mo><mi>V</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[0, U) \times [r, V)</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>b</mi></msub><mo>→</mo><msub><mi>j</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">p_b \to j_c</annotation></semantics></math>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>p</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>r</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mi>r</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">n_p \in \{(0, r-1), (1, r-1)\}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>j</mi><mi>c</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mrow><mi>p</mi><mo>,</mo><mi>x</mi></mrow></msub><mo>,</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">j_c = (n_{p,x}, r)</annotation></semantics></math></td>
+<td>Identity; <strong>Layout O</strong> (<code>false</code>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>P</mi><mn>1</mn></msub><mo>+</mo><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">v</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>P</mi><mi>R</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><msub><mi>P</mi><mn>2</mn></msub><mo>,</mo><mtext mathvariant="normal">true</mtext><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(P_1 + \mathrm{rev}(P_R), P_2, \text{true})</annotation></semantics></math>
+else
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>P</mi><mn>1</mn></msub><mo>,</mo><msub><mi>P</mi><mi>R</mi></msub><mo>+</mo><msub><mi>P</mi><mn>2</mn></msub><mo>,</mo><mtext mathvariant="normal">false</mtext><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(P_1, P_R + P_2, \text{false})</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>W axis order (<code>wYFirst</code>):</strong> Try Y before X
+iff
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>V</mi><mo>&gt;</mo><mn>4</mn><mi>U</mi></mrow><annotation encoding="application/x-tex">3V &gt; 4U</annotation></semantics></math>,
+or
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>U</mi><mo>≤</mo><mn>4</mn><mi>V</mi><mo>∧</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>s</mi><mi>y</mi></msub><mo>−</mo><msub><mi>t</mi><mi>y</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>&gt;</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>s</mi><mi>x</mi></msub><mo>−</mo><msub><mi>t</mi><mi>x</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">3U \le 4V \land |s_y - t_y| &gt; |s_x - t_x|</annotation></semantics></math>).</li>
+<li><strong>T split orientation (<code>spOrder</code>):</strong>
+<code>false</code> (right full-height
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mn>1</mn></msub><annotation encoding="application/x-tex">R_1</annotation></semantics></math>)
+first if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>≤</mo><mi>U</mi></mrow><annotation encoding="application/x-tex">V \le U</annotation></semantics></math>,
+else <code>true</code> (top full-width
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mn>1</mn></msub><annotation encoding="application/x-tex">R_1</annotation></semantics></math>)
+first.</li>
+<li><strong>Infeasible <code>4 × 4</code> O states
+(<code>wInf</code>):</strong> <code>lp = false</code>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>=</mo><mi>V</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">U = V = 4</annotation></semantics></math>,
+both
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>,</mo><mi>t</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">s, t \in \{(1,0), (0,1), (2,1), (1,2)\}</annotation></semantics></math>.</li>
+</ul>
+</blockquote>
+<hr />
+<h2 id="long-thick-boxes-longpath-min-ge-20-aspect-94">6. Long Thick
+Boxes (<code>longPath</code>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mo>≥</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">\min \ge 20</annotation></semantics></math>,
+aspect
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mn>9</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">&gt; 9/4</annotation></semantics></math>)</h2>
+<h3 id="section-overview-4">Section Overview</h3>
+<p><code>longPath</code> handles elongated boxes
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>&gt;</mo><mn>9</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\alpha &gt; 9/4</annotation></semantics></math>)
+with short side
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>≥</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">u \ge 20</annotation></semantics></math>.
+The box is oriented with its <strong>long side vertical</strong>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>≤</mo><mi>V</mi></mrow><annotation encoding="application/x-tex">U \le V</annotation></semantics></math>)
+and decomposed into pieces of aspect
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\le 3</annotation></semantics></math>
+joined end-to-end, keeping every slice at least
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">b</mi><mi mathvariant="normal">L</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>U</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>8</mn><mo>,</mo><mo stretchy="false" form="prefix">⌈</mo><mi>U</mi><mi>/</mi><mn>3</mn><mo stretchy="false" form="postfix">⌉</mo><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathrm{abL}(U) = \max(8, \lceil U/3 \rceil)</annotation></semantics></math>
+rows thick so dilation stays bounded by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\alpha)</annotation></semantics></math>.</p>
+<h3 id="two-long-box-helpers">Two Long-Box Helpers</h3>
+<ol type="1">
+<li><strong>Long Corner Jobs (<code>lcGo</code>):</strong> Extends
+Corner jobs to arbitrary aspect ratio. Once aspect
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\le 3</annotation></semantics></math>,
+it delegates to <code>stPath</code>. Otherwise:
+<ul>
+<li>Ends on <strong>opposite short sides</strong>: halves horizontally
+near
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">V/2</annotation></semantics></math>
+(made even if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>
+odd).</li>
+<li>Ends on the <strong>same short side</strong>: splits vertically into
+two parallel lanes at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">U/2</annotation></semantics></math>
+(made even if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+odd), joined at the far end (panel b of the both-interior diagram
+below).</li>
+</ul></li>
+<li><strong>Rings (<code>ringO</code> and <code>ringP</code>):</strong>
+Wraps a near-square even two-path W box
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+around endpoint(s) using <code>lcGo</code> lanes around the outside —
+<code>ringO</code> when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+sits at one end of the box (strip
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
++ top cap
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>),
+and <code>ringP</code> when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+sits in the middle (bottom cap
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
++ full-height strip
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
++ top cap
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>;
+panels d &amp; e below).</li>
+</ol>
+<h3
+id="long-one-interior-lsgo-and-both-interior-ltcan-control-paths">Long
+One-Interior (<code>lsGo</code>) and Both-Interior (<code>ltCan</code>)
+Control Paths</h3>
+<p>When either endpoint lies near a corner, <code>longPath</code>
+invokes <code>lsGo</code>; otherwise it invokes <code>ltCan</code>.</p>
+<p><strong>Long one-interior (<code>lsGo</code>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+near bottom-left):</strong> Delegates to <code>onePath</code> if aspect
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\le 3</annotation></semantics></math>,
+or <code>lcGo</code> if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+is also near a corner. Otherwise tries four patterns in order:</p>
+<figure>
+<img src="figs/fig14_long_one_interior.svg"
+alt="Layer 4 (lsGo) long one-interior control paths: top cap, bottom ringO, mid ringO over lcGo, and single-level column split." />
+<figcaption aria-hidden="true">Layer 4 (lsGo) long one-interior control
+paths: top cap, bottom ringO, mid ringO over lcGo, and single-level
+column split.</figcaption>
+</figure>
+<ul>
+<li><strong>Top cap (Step 2):</strong> Places a near-square
+<code>onePath</code> cap
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>3</mn><mi>U</mi></mrow><annotation encoding="application/x-tex">\le 3U</annotation></semantics></math>
+tall) containing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+above a <code>lcGo</code> base.</li>
+<li><strong>Bottom <code>ringO</code> (Step 3):</strong> Wraps both
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+inside a bottom <code>ringO</code> box
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>.</li>
+<li><strong>Mid <code>ringO</code> over <code>lcGo</code> (Step
+4):</strong> Mirrors horizontally so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+is on the left, places <code>lcGo</code> below
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>,
+and wraps
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+inside a <code>ringO</code> box above it.</li>
+<li><strong>Single-level column split (Step 5):</strong> Runs
+<code>lcGo</code> up the left column and <code>lsGo1</code> (identical
+to <code>lsGo</code> without Step 5, so column width halves at most
+once) down the right column.</li>
+</ul>
+<p><strong>Long both-interior (<code>ltCan</code>, both ends
+interior):</strong> Tries three patterns in order:</p>
+<figure>
+<img src="figs/fig09_long_rules.svg"
+alt="Layer 4 (longPath) control paths: real ltSplit and same-edge lcGo curves, plus schematics for 3-column bandCan, ringO, and ringP." />
+<figcaption aria-hidden="true">Layer 4 (longPath) control paths: real
+ltSplit and same-edge lcGo curves, plus schematics for 3-column bandCan,
+ringO, and ringP.</figcaption>
+</figure>
+<ol type="1">
+<li><strong>Horizontal split (<code>ltSplit</code>, panel a):</strong>
+Cuts horizontally between
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+near
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">V/2</annotation></semantics></math>
+(both halves
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">b</mi><mi mathvariant="normal">L</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>U</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\ge \mathrm{abL}(U)</annotation></semantics></math>
+rows tall) and solves both halves via <code>lsGo</code>.</li>
+<li><strong>Horizontal band (<code>bandCan</code>, panel c):</strong>
+Encloses horizontally separated ends at similar heights in a band split
+into 2 columns (at the bottom) or 3 roughly square columns (in the
+middle: left <code>onePath</code> → top <code>lsGo</code> → middle
+Corner → bottom <code>lsGo</code> → right <code>onePath</code>).</li>
+<li><strong>Ring (<code>ringCan</code>, panels d &amp; e):</strong>
+Encloses close endpoints inside a two-path W box
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+via <code>ringO</code> (at an end) or <code>ringP</code> (in the
+middle), trying vertical flips and horizontal mirrors.</li>
+</ol>
+<blockquote>
+<p><strong>Implementation Details (Section 6 —
+<code>Long.lean</code>):</strong> - <strong>Minimum slice
+thickness:</strong> <code>abL(U)</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>8</mn><mo>,</mo><mo stretchy="false" form="prefix">⌈</mo><mi>U</mi><mi>/</mi><mn>3</mn><mo stretchy="false" form="postfix">⌉</mo><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">= \max(8, \lceil U/3 \rceil)</annotation></semantics></math>.
+- <strong>Ring strip widths (<code>wsL(U)</code>):</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mo stretchy="false" form="prefix">⌊</mo><mi>U</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">⌋</mo><mo>,</mo><mo stretchy="false" form="prefix">⌊</mo><mi>U</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">⌋</mo><mo>+</mo><mn>1</mn><mo>,</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo>,</mo><mo stretchy="false" form="prefix">⌊</mo><mi>U</mi><mi>/</mi><mn>4</mn><mo stretchy="false" form="postfix">⌋</mo><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo>,</mo><mo stretchy="false" form="prefix">⌊</mo><mi>U</mi><mi>/</mi><mn>4</mn><mo stretchy="false" form="postfix">⌋</mo><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[\lfloor U/2 \rfloor, \lfloor U/2 \rfloor + 1, \max(4, \lfloor U/4 \rfloor), \max(4, \lfloor U/4 \rfloor) + 1]</annotation></semantics></math>.
+- <strong>Parity helper:</strong> <code>needC(L, a)</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>1</mn><mo>−</mo><mo>col</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">= 1 - \operatorname{col}(a)</annotation></semantics></math>
+if <code>evenB(L)</code>, else
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>L</mi><mi>.</mi><msub><mi>x</mi><mn>0</mn></msub><mo>+</mo><mi>L</mi><mi>.</mi><msub><mi>y</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mn>2</mn></mrow></mrow><annotation encoding="application/x-tex">(L.x_0 + L.y_0) \bmod 2</annotation></semantics></math>.
+- <strong>Band / ring heights:</strong> <code>bandCan</code> tries
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mn>0</mn></msub><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo>,</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>Δ</mi><mi>y</mi><mo>+</mo><mn>1</mn><mo>,</mo><mo stretchy="false" form="prefix">⌊</mo><mi>U</mi><mi>/</mi><mn>3</mn><mo stretchy="false" form="postfix">⌋</mo><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>d</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">H_0 = \max(4, \max(\Delta y + 1, \lfloor U/3 \rfloor)) + dh</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>h</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">dh \in \{0, 1\}</annotation></semantics></math>)
+with column widths
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo>,</mo><mo stretchy="false" form="prefix">⌈</mo><mi>H</mi><mi>/</mi><mn>3</mn><mo stretchy="false" form="postfix">⌉</mo><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\ge \max(4, \lceil H/3 \rceil)</annotation></semantics></math>;
+<code>ringP</code> keeps bottom cap
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>≥</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>8</mn><mo>,</mo><mo stretchy="false" form="prefix">⌊</mo><mi>U</mi><mi>/</mi><mn>6</mn><mo stretchy="false" form="postfix">⌋</mo><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">a \ge \max(8, \lfloor U/6 \rfloor)</annotation></semantics></math>.</p>
+</blockquote>
+<hr />
+<h2 id="long-narrow-boxes-narrowpath-4-le-min-le-19-aspect-94">7. Long
+Narrow Boxes (<code>narrowPath</code>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>≤</mo><mo>min</mo><mo>≤</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">4 \le \min \le 19</annotation></semantics></math>,
+aspect
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mn>9</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">&gt; 9/4</annotation></semantics></math>)</h2>
+<h3 id="section-overview-5">Section Overview</h3>
+<p><code>narrowPath</code> handles elongated boxes
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>&gt;</mo><mn>9</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\alpha &gt; 9/4</annotation></semantics></math>)
+with short side
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>≤</mo><mi>U</mi><mo>≤</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">4 \le U \le 19</annotation></semantics></math>,
+where multi-lane rings would create strips narrower than 4 cells.
+Orienting the long side vertical
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>y</mi></msub><mo>≤</mo><msub><mi>t</mi><mi>y</mi></msub></mrow><annotation encoding="application/x-tex">s_y \le t_y</annotation></semantics></math>),
+it solves a <strong>core block</strong> tightly bracketing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+and splices recursively tiled Hilbert-like excursions onto the empty
+ends above and below the core.</p>
+<h3
+id="corner-edge-splicing-tiled-excursions-and-full-assembly">Corner-Edge
+Splicing, Tiled Excursions, and Full Assembly</h3>
+<figure>
+<img src="figs/fig10_narrow_splice.svg"
+alt="Layer 5 (narrowPath): topological proof of corner-edge splicing (spliceAt), real excTile alternating-mirror tiling on 30x6, and full 5-part narrowPath assembly on 48x8." />
+<figcaption aria-hidden="true">Layer 5 (narrowPath): topological proof
+of corner-edge splicing (spliceAt), real excTile alternating-mirror
+tiling on 30x6, and full 5-part narrowPath assembly on
+48x8.</figcaption>
+</figure>
+<ol type="1">
+<li><strong>Corner-edge splicing (<code>spliceAt</code>, panel
+a):</strong> A corner cell
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+of any rectangle has exactly two neighbours inside the rectangle:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">c&#39;</annotation></semantics></math>
+(along the cut edge) and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+(along the side wall). Every Hamiltonian path whose endpoints differ
+from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+traverses both incident edges of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>,
+guaranteeing that
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo>,</mo><mi>c</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(c, c&#39;)</annotation></semantics></math>
+appears consecutively in the path. Opening
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo>,</mo><mi>c</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(c, c&#39;)</annotation></semantics></math>
+splices in any Hamiltonian excursion
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>
+on an adjacent box whose endpoints lie adjacent to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">c&#39;</annotation></semantics></math>.</li>
+<li><strong>Tiled crinkly excursions (<code>excTile</code>, panel
+b):</strong> To fill an empty even-height strip
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>×</mo><mi>H</mi></mrow><annotation encoding="application/x-tex">U \times H</annotation></semantics></math>
+from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0, 0)</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1, 0)</annotation></semantics></math>
+with short runs, a single near-square <code>onePath</code> tile solves
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>≤</mo><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">M</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>U</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">H \le \mathrm{singleMax}(U)</annotation></semantics></math>.
+Larger heights solve a roughly square bottom tile of even height
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mn>1</mn></msub><mo>≈</mo><mi>U</mi></mrow><annotation encoding="application/x-tex">h_1 \approx U</annotation></semantics></math>
+via <code>onePath</code>, recursively build
+<code>excTile(U, H - h1)</code>, mirror it horizontally, and splice it
+into the bottom tile’s top-right corner edge. Alternating left/right
+mirrors at every level keeps every tile crinkly and Hilbert-like.</li>
+<li><strong>Core + excursion assembly (<code>nCore</code> +
+<code>nCan</code>, panel c):</strong>
+<ul>
+<li>Bracket
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+in a core
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><msub><mi>y</mi><mn>0</mn></msub><mo>,</mo><msub><mi>y</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[y_0, y_1)</annotation></semantics></math>
+leaving at least 4 rows below
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+and 5 rows above
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+(rounded so any remaining top/bottom strip has even height
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">E</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">H</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>U</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\ge \mathrm{minExcH}(U)</annotation></semantics></math>).</li>
+<li>Solve the core with one <code>stgPath</code> call when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>y</mi></msub><mo>−</mo><msub><mi>s</mi><mi>y</mi></msub><mo>≤</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">t_y - s_y \le 12</annotation></semantics></math>,
+or with three stacked blocks (<code>stgPath</code> around
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>,
+<code>lcGo</code> middle bridge, <code>stgPath</code> around
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>)
+when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>y</mi></msub><mo>−</mo><msub><mi>s</mi><mi>y</mi></msub><mo>&gt;</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">t_y - s_y &gt; 12</annotation></semantics></math>.</li>
+<li>Splice <code>excTile</code> onto the core’s top-right corner (when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>&lt;</mo><mi>V</mi></mrow><annotation encoding="application/x-tex">y_1 &lt; V</annotation></semantics></math>)
+and bottom-left corner (when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>0</mn></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y_0 &gt; 0</annotation></semantics></math>).</li>
+</ul></li>
+</ol>
+<blockquote>
+<p><strong>Implementation Details (Section 7 —
+<code>Narrow.lean</code>):</strong> - <strong>Minimum even excursion
+height:</strong> <code>minExcH(U)</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mo>,</mo><mo stretchy="false" form="prefix">⌈</mo><mi>U</mi><mi>/</mi><mn>3</mn><mo stretchy="false" form="postfix">⌉</mo><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">= \max(4, \lceil U/3 \rceil)</annotation></semantics></math>
+rounded up to even
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">\le 8</annotation></semantics></math>
+for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>≤</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">U \le 19</annotation></semantics></math>).
+- <strong>Single-tile cap:</strong> <code>singleMax(U)</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mi>U</mi><mo>,</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>⋅</mo><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">E</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">H</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>U</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mi>U</mi><mo>+</mo><mo stretchy="false" form="prefix">⌊</mo><mi>U</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">⌋</mo><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">= \min(3U, \max(2 \cdot \mathrm{minExcH}(U), U + \lfloor U/2 \rfloor))</annotation></semantics></math>.
+- <strong>Tile height:</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mn>0</mn></msub><mo>=</mo><mi>U</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>U</mi><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mn>2</mn></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">h_0 = U + (U \bmod 2)</annotation></semantics></math>;
+use
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌊</mo><mi>H</mi><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor H/2 \rfloor</annotation></semantics></math>
+rounded down to even if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>−</mo><msub><mi>h</mi><mn>0</mn></msub><mo>&lt;</mo><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">E</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">H</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>U</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">H - h_0 &lt; \mathrm{minExcH}(U)</annotation></semantics></math>,
+else
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mn>0</mn></msub><annotation encoding="application/x-tex">h_0</annotation></semantics></math>.
+- <strong>Core rows:</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>0</mn></msub><mo>=</mo><mtext mathvariant="normal">even</mtext><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>s</mi><mi>y</mi></msub><mo>−</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y_0 = \text{even}(s_y - 4)</annotation></semantics></math>
+if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>y</mi></msub><mo>≥</mo><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">E</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">H</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>U</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">s_y \ge \mathrm{minExcH}(U) + 4</annotation></semantics></math>
+else
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>=</mo><msub><mi>t</mi><mi>y</mi></msub><mo>+</mo><mn>5</mn><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>V</mi><mo>−</mo><msub><mi>t</mi><mi>y</mi></msub><mo>−</mo><mn>5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mn>2</mn></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y_1 = t_y + 5 + ((V - t_y - 5) \bmod 2)</annotation></semantics></math>
+if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>y</mi></msub><mo>+</mo><mn>5</mn><mo>+</mo><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">E</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">H</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>U</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mi>V</mi></mrow><annotation encoding="application/x-tex">t_y + 5 + \mathrm{minExcH}(U) \le V</annotation></semantics></math>
+else
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>.
+Far-end splits:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><msub><mi>s</mi><mi>y</mi></msub><mo>+</mo><mn>4</mn><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>s</mi><mi>y</mi></msub><mo>+</mo><mn>4</mn><mo>−</mo><msub><mi>y</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mn>2</mn></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">a = s_y + 4 + ((s_y + 4 - y_0) \bmod 2)</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><msub><mi>t</mi><mi>y</mi></msub><mo>−</mo><mn>3</mn><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>y</mi></msub><mo>−</mo><mn>3</mn><mo>−</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mn>2</mn></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">b = t_y - 3 - ((t_y - 3 - a) \bmod 2)</annotation></semantics></math>.</p>
+</blockquote>
+<hr />
+<h2 id="base-case-leaf-tables-ips-fallback">8. Base-Case Leaf Tables
+&amp; IPS Fallback</h2>
+<h3 id="section-overview-6">Section Overview</h3>
+<p>Recursive calls below the cut thresholds terminate in five finite
+move-word tables (exported to <code>ref/data/tables.json</code> and
+<code>ref/c/stgfull_tables.c</code>), complemented by the standard IPS
+solver for thin strips
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mo>≤</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\min \le 3</annotation></semantics></math>)
+and rare small-box fallbacks
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mo>&lt;</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">\min &lt; 20</annotation></semantics></math>).</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Table / Solver</th>
+<th>Used by</th>
+<th>Shapes covered</th>
+<th>Required entry invariants</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong><code>tab1</code></strong></td>
+<td>Corner (<code>stPath</code>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>≤</mo><mi>h</mi><mo>≤</mo><mi>w</mi><mo>≤</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">4 \le h \le w \le 11</annotation></semantics></math>
+(1,576 entries)</td>
+<td>Valid 1-path <code>Inv1</code> cover; max run
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">\le 6</annotation></semantics></math>
+cells; exact 2D Hilbert on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">4 \times 4</annotation></semantics></math>
+&amp;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>×</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">8 \times 8</annotation></semantics></math>;
+Euclidean <code>PreB 15</code>, <code>SufB 15</code>,
+<code>SegB 32</code>.</td>
+</tr>
+<tr class="even">
+<td><strong><code>tab2</code></strong></td>
+<td>Corner (<code>case2b</code>)</td>
+<td>Even
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>s</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>6</mn><mo>,</mo><mn>8</mn><mo>,</mo><mn>10</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">c_s \in \{6, 8, 10\}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>≤</mo><mi>h</mi><mo>≤</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">4 \le h \le 11</annotation></semantics></math>
+(160 entries)</td>
+<td>Valid 2-path strip cover; max run
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">\le 6</annotation></semantics></math>
+cells; Euclidean <code>PreB 15</code>, <code>SufB 15</code>,
+<code>SegB 32</code>.</td>
+</tr>
+<tr class="odd">
+<td><strong><code>tabG</code></strong></td>
+<td>One-interior (<code>sLeaf</code>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>max</mo><mo>≤</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">\max \le 7</annotation></semantics></math>,
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>max</mo><mo>≤</mo><mn>9</mn><mo>∧</mo><mo>min</mo><mo>≤</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">\max \le 9 \land \min \le 7</annotation></semantics></math></td>
+<td>Valid 1-path cover; max run
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">\le 8</annotation></semantics></math>
+cells (Hilbert-affinity optimized).</td>
+</tr>
+<tr class="even">
+<td><strong><code>tabZo</code> / <code>tabZs</code></strong></td>
+<td>Two-path Z &amp; <code>uturn</code></td>
+<td>Even,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>max</mo><mo>≤</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">\max \le 7</annotation></semantics></math>
+or
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mo>≤</mo><mn>7</mn><mo>∧</mo><mo>max</mo><mo>≤</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">\min \le 7 \land \max \le 8</annotation></semantics></math>)</td>
+<td>Valid 2-path cover for at least one colour bit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">b \in \{0, 1\}</annotation></semantics></math>;
+max run
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">\le 8</annotation></semantics></math>
+cells.</td>
+</tr>
+<tr class="odd">
+<td><strong><code>tabW</code></strong></td>
+<td>Two-path W (<code>wSmall</code>)</td>
+<td>Even,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mo>≤</mo><mn>9</mn><mo>,</mo><mo>max</mo><mo>≤</mo><mn>27</mn></mrow><annotation encoding="application/x-tex">\min \le 9, \max \le 27</annotation></semantics></math>
+(~20,763 entries)</td>
+<td>Valid 2-path cover for some admissible port colouring on all
+<code>InvW</code> leaves &amp; small exceptions; max run
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">\le 9</annotation></semantics></math>
+cells.</td>
+</tr>
+<tr class="even">
+<td><strong><code>ipsBox</code></strong></td>
+<td><code>min ≤ 3</code>, rare <code>min &lt; 20</code> fallback</td>
+<td>All acceptable grids</td>
+<td>Standard constructive Itai–Papadimitriou–Szwarcfiter (1982) solver
+(strip peeling + prime base shapes up to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>×</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">5 \times 4</annotation></semantics></math>).</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Alternative to precomputed tables:</strong> Implementations
+that target the same asymptotic and aesthetic properties without
+bit-for-bit Lean vector equality can replace <code>tabG</code>,
+<code>tabZo</code>/<code>tabZs</code>, and <code>tabW</code> with a
+memoized bounded backtracking solver minimizing straight-run length
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">\le 6</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>8</mn><annotation encoding="application/x-tex">8</annotation></semantics></math>
+cells) and returning exact Hilbert on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">4 \times 4</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>×</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">8 \times 8</annotation></semantics></math>.</p>
+</blockquote>
+<hr />
+<h2 id="proved-guarantees-implementation-checklist">9. Proved Guarantees
+&amp; Implementation Checklist</h2>
+<h3 id="metric-definitions">Metric Definitions</h3>
+<ul>
+<li><strong>Max straight run:</strong> longest sequence of consecutive
+cells moving along a single row or column (in cells;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+identical moves =
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k + 1</annotation></semantics></math>
+cells).</li>
+<li><strong>Turn density &amp; average run:</strong> fraction of
+consecutive move pairs that make a 90° turn (2D Hilbert curve: 75%
+turns, average run 2.33 cells).</li>
+<li><strong>Squared Euclidean dilation
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>2</mn></msub><annotation encoding="application/x-tex">D_2</annotation></semantics></math>):</strong>
+worst-case ratio of squared Euclidean endpoint distance to segment cell
+count over all contiguous sub-segments
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+of the path:
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mn>2</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>P</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>max</mo><mrow><mi>S</mi><mo>⊆</mo><mi>P</mi></mrow></munder><mfrac><mrow><mo stretchy="false" form="postfix">∥</mo><mi>x</mi><mo>−</mo><mi>y</mi><msubsup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn><mn>2</mn></msubsup></mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>S</mi><mo stretchy="true" form="postfix">|</mo></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">D_2(P) = \max_{S \subseteq P} \frac{\|x - y\|_2^2}{|S|},</annotation></semantics></math>
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>,</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">x, y</annotation></semantics></math>
+are the first and last cells of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>.
+For the classic 2D Hilbert curve,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mn>2</mn></msub><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">D_2 = 6</annotation></semantics></math>.
+On elongated rectangles of aspect ratio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\alpha = \max(w, h)/\min(w, h)</annotation></semantics></math>,
+every Hamiltonian path satisfies
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mn>2</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>P</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>Ω</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">D_2(P) = \Omega(\alpha)</annotation></semantics></math>
+because spanning the long side
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+covers at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>⋅</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">u \cdot L</annotation></semantics></math>
+cells
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>L</mi><mn>2</mn></msup><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mi>L</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">L^2 / (u L) = \alpha</annotation></semantics></math>).</li>
+</ul>
+<h3 id="formally-proved-bounds-vs.-measured-performance">Formally Proved
+Bounds vs. Measured Performance</h3>
+<p>All theorems below are formally proved in Lean 4
+(<code>lean/StGilbert/</code>, standard axioms
+<code>[propext, Classical.choice, Quot.sound]</code> only, zero
+<code>sorry</code>, zero <code>native_decide</code>):</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Property</th>
+<th>Scope</th>
+<th>Proved Bound</th>
+<th>Measured (<code>v5_stable</code> C, sampled)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Existence &amp; Exactness</strong></td>
+<td>Every
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>×</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">w \times h</annotation></semantics></math>,
+any distinct
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>,</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">s, t</annotation></semantics></math></td>
+<td>Path exists
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>⇔</mo><annotation encoding="application/x-tex">\iff</annotation></semantics></math>
+<code>IpsAcc</code>; <code>stgFull</code> builds it</td>
+<td>0 diffs across 33,504 paths + 1,852 units</td>
+</tr>
+<tr class="even">
+<td><strong>Exact 2D Hilbert</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>k</mi></msup><mo>×</mo><msup><mn>2</mn><mi>k</mi></msup></mrow><annotation encoding="application/x-tex">2^k \times 2^k</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">k \ge 2</annotation></semantics></math>),
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>→</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mn>2</mn><mi>k</mi></msup><mo>−</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(0,0) \to (2^k-1, 0)</annotation></semantics></math></td>
+<td>Identical to classic 2D Hilbert curve</td>
+<td>Exact for all tested
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td><strong>Max Straight Run</strong></td>
+<td>Corner (<code>stPath</code>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">\le 12</annotation></semantics></math>
+cells</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4</mn><annotation encoding="application/x-tex">4</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>6</mn><annotation encoding="application/x-tex">6</annotation></semantics></math>
+cells</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>One-interior (<code>onePath</code>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>17</mn></mrow><annotation encoding="application/x-tex">\le 17</annotation></semantics></math>
+cells</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4</mn><annotation encoding="application/x-tex">4</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>6</mn><annotation encoding="application/x-tex">6</annotation></semantics></math>
+cells</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>Near-square rules (<code>stgRules</code>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>22</mn></mrow><annotation encoding="application/x-tex">\le 22</annotation></semantics></math>
+cells</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4</mn><annotation encoding="application/x-tex">4</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>8</mn><annotation encoding="application/x-tex">8</annotation></semantics></math>
+cells</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Long boxes
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mo>≥</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">\min \ge 20</annotation></semantics></math>,
+<code>stgAll</code>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>24</mn></mrow><annotation encoding="application/x-tex">\le 24</annotation></semantics></math>
+cells</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>5</mn><annotation encoding="application/x-tex">5</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>8</mn><annotation encoding="application/x-tex">8</annotation></semantics></math>
+cells</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>All boxes with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mo>≥</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\min \ge 4</annotation></semantics></math>
+(<code>stgFull</code>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>42</mn></mrow><annotation encoding="application/x-tex">\le 42</annotation></semantics></math>
+cells</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4</mn><annotation encoding="application/x-tex">4</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>9</mn><annotation encoding="application/x-tex">9</annotation></semantics></math>
+cells</td>
+</tr>
+<tr class="even">
+<td><strong>Turn Density / Avg Run</strong></td>
+<td>Corner (<code>stPath</code>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>40</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\ge 40\%</annotation></semantics></math>
+turns (avg run
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>3.5</mn></mrow><annotation encoding="application/x-tex">&lt; 3.5</annotation></semantics></math>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>75</mn></mrow><annotation encoding="application/x-tex">\approx 75</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>81</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">81\%</annotation></semantics></math>
+(avg
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>2.25</mn></mrow><annotation encoding="application/x-tex">\approx 2.25</annotation></semantics></math>)</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>One-interior (<code>onePath</code>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>30</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\ge 30\%</annotation></semantics></math>
+turns (avg run
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>4.33</mn></mrow><annotation encoding="application/x-tex">&lt; 4.33</annotation></semantics></math>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>75</mn></mrow><annotation encoding="application/x-tex">\approx 75</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>80</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">80\%</annotation></semantics></math>
+(avg
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>2.27</mn></mrow><annotation encoding="application/x-tex">\approx 2.27</annotation></semantics></math>)</td>
+</tr>
+<tr class="even">
+<td></td>
+<td><code>stgAll</code> / <code>stgRules</code> /
+<code>longPath</code></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>25</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\ge 25\%</annotation></semantics></math>
+turns (avg run
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>5.0</mn></mrow><annotation encoding="application/x-tex">&lt; 5.0</annotation></semantics></math>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>75</mn></mrow><annotation encoding="application/x-tex">\approx 75</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>80</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">80\%</annotation></semantics></math>
+(avg
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>2.29</mn></mrow><annotation encoding="application/x-tex">\approx 2.29</annotation></semantics></math>)</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>Narrow tiles (<code>excTile</code>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>16.7</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\ge 16.7\%</annotation></semantics></math>
+turns (avg run
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>7.0</mn></mrow><annotation encoding="application/x-tex">&lt; 7.0</annotation></semantics></math>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>70</mn></mrow><annotation encoding="application/x-tex">\approx 70</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>84</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">84\%</annotation></semantics></math>
+(avg
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>2.30</mn></mrow><annotation encoding="application/x-tex">\approx 2.30</annotation></semantics></math>)</td>
+</tr>
+<tr class="even">
+<td><strong>Euclidean Dilation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>2</mn></msub><annotation encoding="application/x-tex">D_2</annotation></semantics></math></strong></td>
+<td>Corner (<code>stPath</code>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">\le 32</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5.33</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">5.33\times</annotation></semantics></math>
+Hilbert’s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>6</mn><annotation encoding="application/x-tex">6</annotation></semantics></math>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4.3</mn><annotation encoding="application/x-tex">4.3</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>6.1</mn><annotation encoding="application/x-tex">6.1</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>One-interior (<code>onePath</code>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>44</mn></mrow><annotation encoding="application/x-tex">\le 44</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7.33</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">7.33\times</annotation></semantics></math>
+Hilbert)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4.3</mn><annotation encoding="application/x-tex">4.3</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>7.5</mn><annotation encoding="application/x-tex">7.5</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Near-square
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mo>≥</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\min \ge 4</annotation></semantics></math>,
+aspect
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>9</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\le 9/4</annotation></semantics></math>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>56</mn></mrow><annotation encoding="application/x-tex">\le 56</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9.33</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">9.33\times</annotation></semantics></math>
+Hilbert)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4.3</mn><annotation encoding="application/x-tex">4.3</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>10.0</mn><annotation encoding="application/x-tex">10.0</annotation></semantics></math>
+(squares), up to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>14.1</mn><annotation encoding="application/x-tex">14.1</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>All boxes &amp; aspects
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mo>max</mo><mi>/</mi><mo>min</mo></mrow><annotation encoding="application/x-tex">\alpha = \max/\min</annotation></semantics></math>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>94</mn><mo>+</mo><mn>197</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\le 94 + 197(1 + \alpha)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>9.5</mn><annotation encoding="application/x-tex">9.5</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>23.5</mn><annotation encoding="application/x-tex">23.5</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>2.3</mn><mo>,</mo><mn>10</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\alpha \in [2.3, 10]</annotation></semantics></math>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="practical-implementation-checklist">Practical Implementation
+Checklist</h3>
+<ol type="1">
+<li><strong>Integer arithmetic:</strong> All <code>/</code> are floor
+integer division; natural-number subtractions in <code>midOut</code> /
+<code>clampN</code> saturate at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
+(clamp explicitly in signed-integer languages).</li>
+<li><strong>Memory management:</strong> In <code>tCan</code> and
+<code>longPath</code>, free failed candidate paths immediately before
+trying the next candidate so peak memory stays
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo>⋅</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(w \cdot h)</annotation></semantics></math>.</li>
+<li><strong>Runtime cover validation (<code>coverB</code>):</strong>
+Verify bounds, endpoints, unit steps, uniqueness, and exact cell count
+on table lookups — this also filters port colours in
+<code>tabW</code>.</li>
+<li><strong>Rebuilding this document:</strong> Run
+<code>./docs/build.sh</code> from the repository root to regenerate all
+19 SVG figures via <code>ref/c/stgfull</code> and compile
+<code>docs/ALGORITHM.md</code> into <code>docs/ALGORITHM.html</code> via
+<code>pandoc --mathml</code> (native offline HTML5 MathML; zero external
+dependencies).</li>
+</ol>
+  </main>
+</div>
+</body>
+</html>

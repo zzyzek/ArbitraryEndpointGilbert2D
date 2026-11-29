@@ -1,0 +1,468 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1022" height="1056" viewBox="0 0 1022 1056" font-family="DejaVu Sans, Arial, sans-serif">
+<rect width="100%" height="100%" fill="white"/>
+<text x="30" y="32" font-size="16" font-weight="bold" fill="#222">The search in the top box, 12 x 8, from s = (10,7) to t = (11,7), in the order the code ran it</text>
+<text x="30" y="54" font-size="11" fill="#222">
+<tspan x="30" dy="0">Each panel is one decision. The search stops at the first plan whose pieces are all solved. Coordinates (x, y), x to the right, y up. Throughout this</tspan>
+<tspan x="30" dy="14">search every finished plan must have no straight run longer than 6 cells (the first of two rounds; the second, without that limit, was not needed).</tspan>
+</text>
+<text x="30" y="102" font-size="14" font-weight="bold" fill="#222">0. The frame</text>
+<line x1="30" y1="250" x2="30" y2="114" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="47" y1="250" x2="47" y2="114" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="64" y1="250" x2="64" y2="114" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="81" y1="250" x2="81" y2="114" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="98" y1="250" x2="98" y2="114" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="115" y1="250" x2="115" y2="114" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="132" y1="250" x2="132" y2="114" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="149" y1="250" x2="149" y2="114" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="166" y1="250" x2="166" y2="114" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="183" y1="250" x2="183" y2="114" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="200" y1="250" x2="200" y2="114" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="217" y1="250" x2="217" y2="114" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="234" y1="250" x2="234" y2="114" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="30" y1="250" x2="234" y2="250" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="30" y1="233" x2="234" y2="233" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="30" y1="216" x2="234" y2="216" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="30" y1="199" x2="234" y2="199" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="30" y1="182" x2="234" y2="182" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="30" y1="165" x2="234" y2="165" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="30" y1="148" x2="234" y2="148" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="30" y1="131" x2="234" y2="131" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="30" y1="114" x2="234" y2="114" stroke="#c8c8c8" stroke-width="0.5"/>
+<rect x="30" y="114" width="204" height="136" fill="none" stroke="#222" stroke-width="1.5"/>
+<rect x="217" y="233" width="17" height="17" fill="#999" stroke="#666" stroke-width="1"/>
+<line x1="225.5" y1="241.5" x2="225.5" y2="156.5" stroke="#555" stroke-width="2.5"/>
+<text x="219.5" y="158.5" font-size="12" text-anchor="end" fill="#555" font-weight="bold">a</text>
+<line x1="225.5" y1="241.5" x2="140.5" y2="241.5" stroke="#555" stroke-width="2.5"/>
+<text x="140.5" y="235.5" font-size="12" text-anchor="middle" fill="#555" font-weight="bold">b</text>
+<circle cx="208.5" cy="122.5" r="7.14" fill="#2e7d32" stroke="white" stroke-width="1"/>
+<text x="208.5" y="126" font-size="10" font-weight="bold" fill="white" text-anchor="middle">s</text>
+<circle cx="225.5" cy="122.5" r="7.14" fill="#c62828" stroke="white" stroke-width="1"/>
+<text x="225.5" y="126" font-size="10" font-weight="bold" fill="white" text-anchor="middle">t</text>
+<text x="30" y="268" font-size="11.5" font-weight="bold" fill="#222">Best frame</text>
+<text x="30" y="283" font-size="11" fill="#222">
+<tspan x="30" dy="0">Origin (11,0), major direction a</tspan>
+<tspan x="30" dy="14">up. Its Gilbert curve would run</tspan>
+<tspan x="30" dy="14">from (11,0) to (11,7) = t.</tspan>
+<tspan x="30" dy="14">Score: s to origin 8, t to far</tspan>
+<tspan x="30" dy="14">end 0.</tspan>
+</text>
+<text x="30" y="370" font-size="14" font-weight="bold" fill="#222">1. Try plans that visit each piece once (s's piece first, t's piece last)</text>
+<rect x="132" y="454" width="102" height="68" fill="#dcefd9" stroke="none" stroke-width="1"/>
+<rect x="30" y="386" width="102" height="136" fill="#fbe3cc" stroke="none" stroke-width="1"/>
+<rect x="132" y="386" width="102" height="68" fill="#eadcf3" stroke="none" stroke-width="1"/>
+<line x1="30" y1="522" x2="30" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="47" y1="522" x2="47" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="64" y1="522" x2="64" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="81" y1="522" x2="81" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="98" y1="522" x2="98" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="115" y1="522" x2="115" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="132" y1="522" x2="132" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="149" y1="522" x2="149" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="166" y1="522" x2="166" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="183" y1="522" x2="183" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="200" y1="522" x2="200" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="217" y1="522" x2="217" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="234" y1="522" x2="234" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="30" y1="522" x2="234" y2="522" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="30" y1="505" x2="234" y2="505" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="30" y1="488" x2="234" y2="488" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="30" y1="471" x2="234" y2="471" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="30" y1="454" x2="234" y2="454" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="30" y1="437" x2="234" y2="437" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="30" y1="420" x2="234" y2="420" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="30" y1="403" x2="234" y2="403" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="30" y1="386" x2="234" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<rect x="132" y="454" width="102" height="68" fill="none" stroke="#c0392b" stroke-width="1.8"/>
+<rect x="30" y="386" width="102" height="136" fill="none" stroke="#c0392b" stroke-width="1.8"/>
+<rect x="132" y="386" width="102" height="68" fill="none" stroke="#c0392b" stroke-width="1.8"/>
+<rect x="30" y="386" width="204" height="136" fill="none" stroke="#222" stroke-width="1.5"/>
+<circle cx="208.5" cy="394.5" r="7.14" fill="#2e7d32" stroke="white" stroke-width="1"/>
+<text x="208.5" y="398" font-size="10" font-weight="bold" fill="white" text-anchor="middle">s</text>
+<circle cx="225.5" cy="394.5" r="7.14" fill="#c62828" stroke="white" stroke-width="1"/>
+<text x="225.5" y="398" font-size="10" font-weight="bold" fill="white" text-anchor="middle">t</text>
+<text x="252" y="400" font-size="18" text-anchor="end" fill="#c62828" font-weight="bold">&#10007;</text>
+<text x="30" y="540" font-size="11.5" font-weight="bold" fill="#c62828">1a. Gilbert cut (three</text>
+<text x="30" y="555" font-size="11.5" font-weight="bold" fill="#c62828">pieces)</text>
+<text x="30" y="570" font-size="11" fill="#222">
+<tspan x="30" dy="0">s and t are both in the purple</tspan>
+<tspan x="30" dy="14">piece. No order can visit it</tspan>
+<tspan x="30" dy="14">both first and last.</tspan>
+</text>
+<rect x="278" y="454" width="204" height="68" fill="#dbe8f6" stroke="none" stroke-width="1"/>
+<rect x="278" y="386" width="204" height="68" fill="#eadcf3" stroke="none" stroke-width="1"/>
+<line x1="278" y1="522" x2="278" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="295" y1="522" x2="295" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="312" y1="522" x2="312" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="329" y1="522" x2="329" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="346" y1="522" x2="346" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="363" y1="522" x2="363" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="380" y1="522" x2="380" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="397" y1="522" x2="397" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="414" y1="522" x2="414" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="431" y1="522" x2="431" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="448" y1="522" x2="448" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="465" y1="522" x2="465" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="482" y1="522" x2="482" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="278" y1="522" x2="482" y2="522" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="278" y1="505" x2="482" y2="505" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="278" y1="488" x2="482" y2="488" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="278" y1="471" x2="482" y2="471" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="278" y1="454" x2="482" y2="454" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="278" y1="437" x2="482" y2="437" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="278" y1="420" x2="482" y2="420" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="278" y1="403" x2="482" y2="403" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="278" y1="386" x2="482" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<rect x="278" y="454" width="204" height="68" fill="none" stroke="#c0392b" stroke-width="1.8"/>
+<rect x="278" y="386" width="204" height="68" fill="none" stroke="#c0392b" stroke-width="1.8"/>
+<rect x="278" y="386" width="204" height="136" fill="none" stroke="#222" stroke-width="1.5"/>
+<circle cx="456.5" cy="394.5" r="7.14" fill="#2e7d32" stroke="white" stroke-width="1"/>
+<text x="456.5" y="398" font-size="10" font-weight="bold" fill="white" text-anchor="middle">s</text>
+<circle cx="473.5" cy="394.5" r="7.14" fill="#c62828" stroke="white" stroke-width="1"/>
+<text x="473.5" y="398" font-size="10" font-weight="bold" fill="white" text-anchor="middle">t</text>
+<text x="500" y="400" font-size="18" text-anchor="end" fill="#c62828" font-weight="bold">&#10007;</text>
+<text x="278" y="540" font-size="11.5" font-weight="bold" fill="#c62828">1b. The other kind of cut</text>
+<text x="278" y="555" font-size="11.5" font-weight="bold" fill="#c62828">(halves)</text>
+<text x="278" y="570" font-size="11" fill="#222">
+<tspan x="278" dy="0">s and t are both in the top</tspan>
+<tspan x="278" dy="14">half. Same problem.</tspan>
+</text>
+<rect x="713" y="454" width="17" height="68" fill="#dcefd9" stroke="none" stroke-width="1"/>
+<rect x="526" y="386" width="187" height="136" fill="#fbe3cc" stroke="none" stroke-width="1"/>
+<rect x="713" y="386" width="17" height="68" fill="#eadcf3" stroke="none" stroke-width="1"/>
+<line x1="526" y1="522" x2="526" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="543" y1="522" x2="543" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="560" y1="522" x2="560" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="577" y1="522" x2="577" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="594" y1="522" x2="594" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="611" y1="522" x2="611" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="628" y1="522" x2="628" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="645" y1="522" x2="645" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="662" y1="522" x2="662" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="679" y1="522" x2="679" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="696" y1="522" x2="696" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="713" y1="522" x2="713" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="730" y1="522" x2="730" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="526" y1="522" x2="730" y2="522" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="526" y1="505" x2="730" y2="505" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="526" y1="488" x2="730" y2="488" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="526" y1="471" x2="730" y2="471" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="526" y1="454" x2="730" y2="454" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="526" y1="437" x2="730" y2="437" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="526" y1="420" x2="730" y2="420" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="526" y1="403" x2="730" y2="403" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="526" y1="386" x2="730" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<rect x="713" y="454" width="17" height="68" fill="none" stroke="#c0392b" stroke-width="1.8"/>
+<rect x="526" y="386" width="187" height="136" fill="none" stroke="#c0392b" stroke-width="1.8"/>
+<rect x="713" y="386" width="17" height="68" fill="none" stroke="#c0392b" stroke-width="1.8"/>
+<rect x="526" y="386" width="204" height="136" fill="none" stroke="#222" stroke-width="1.5"/>
+<polyline points="704.5,394.5 687.5,394.5 670.5,394.5 670.5,411.5 687.5,411.5 704.5,411.5 704.5,428.5 704.5,445.5 687.5,445.5 687.5,428.5 670.5,428.5 670.5,445.5 653.5,445.5 653.5,428.5 636.5,428.5 636.5,445.5 619.5,445.5 619.5,428.5 619.5,411.5 636.5,411.5 653.5,411.5 653.5,394.5 636.5,394.5 619.5,394.5 602.5,394.5 602.5,411.5 585.5,411.5 585.5,394.5 568.5,394.5 568.5,411.5 551.5,411.5 551.5,394.5 534.5,394.5 534.5,411.5 534.5,428.5 534.5,445.5 551.5,445.5 551.5,428.5 568.5,428.5 568.5,445.5 585.5,445.5 585.5,428.5 602.5,428.5 602.5,445.5 602.5,462.5 602.5,479.5 585.5,479.5 585.5,462.5 568.5,462.5 568.5,479.5 551.5,479.5 551.5,462.5 534.5,462.5 534.5,479.5 534.5,496.5 534.5,513.5 551.5,513.5 551.5,496.5 568.5,496.5 568.5,513.5 585.5,513.5 585.5,496.5 602.5,496.5 602.5,513.5 619.5,513.5 636.5,513.5 653.5,513.5 653.5,496.5 636.5,496.5 619.5,496.5 619.5,479.5 619.5,462.5 636.5,462.5 636.5,479.5 653.5,479.5 653.5,462.5 670.5,462.5 670.5,479.5 687.5,479.5 687.5,462.5 704.5,462.5 704.5,479.5 704.5,496.5 687.5,496.5 670.5,496.5 670.5,513.5 687.5,513.5 704.5,513.5 721.5,513.5 721.5,496.5 721.5,479.5 721.5,462.5 721.5,445.5 721.5,428.5 721.5,411.5 721.5,394.5" fill="none" stroke="#1f4e8c" stroke-width="1.6" stroke-opacity="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="713" y="386" width="17" height="136" fill="none" stroke="#c62828" stroke-width="3"/>
+<circle cx="704.5" cy="394.5" r="7.14" fill="#2e7d32" stroke="white" stroke-width="1"/>
+<text x="704.5" y="398" font-size="10" font-weight="bold" fill="white" text-anchor="middle">s</text>
+<circle cx="721.5" cy="394.5" r="7.14" fill="#c62828" stroke="white" stroke-width="1"/>
+<text x="721.5" y="398" font-size="10" font-weight="bold" fill="white" text-anchor="middle">t</text>
+<text x="748" y="400" font-size="18" text-anchor="end" fill="#c62828" font-weight="bold">&#10007;</text>
+<text x="526" y="540" font-size="11.5" font-weight="bold" fill="#c62828">1c. Cut moved: column x=11</text>
+<text x="526" y="555" font-size="11.5" font-weight="bold" fill="#c62828">on its own, split at y 3|4</text>
+<text x="526" y="570" font-size="11" fill="#222">
+<tspan x="526" dy="0">Now s and t are apart. The plan</tspan>
+<tspan x="526" dy="14">with Gilbert's junctions is</tspan>
+<tspan x="526" dy="14">solved, but the path runs</tspan>
+<tspan x="526" dy="14">straight up column x=11 for 8</tspan>
+<tspan x="526" dy="14">cells (red), more than 6. Its</tspan>
+<tspan x="526" dy="14">other junctions fail the</tspan>
+<tspan x="526" dy="14">endpoint checks.</tspan>
+</text>
+<rect x="774" y="386" width="187" height="136" fill="#fbe3cc" stroke="none" stroke-width="1"/>
+<rect x="961" y="386" width="17" height="136" fill="#eeeeee" stroke="none" stroke-width="1"/>
+<line x1="774" y1="522" x2="774" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="791" y1="522" x2="791" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="808" y1="522" x2="808" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="825" y1="522" x2="825" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="842" y1="522" x2="842" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="859" y1="522" x2="859" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="876" y1="522" x2="876" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="893" y1="522" x2="893" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="910" y1="522" x2="910" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="927" y1="522" x2="927" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="944" y1="522" x2="944" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="961" y1="522" x2="961" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="978" y1="522" x2="978" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="774" y1="522" x2="978" y2="522" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="774" y1="505" x2="978" y2="505" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="774" y1="488" x2="978" y2="488" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="774" y1="471" x2="978" y2="471" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="774" y1="454" x2="978" y2="454" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="774" y1="437" x2="978" y2="437" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="774" y1="420" x2="978" y2="420" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="774" y1="403" x2="978" y2="403" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="774" y1="386" x2="978" y2="386" stroke="#c8c8c8" stroke-width="0.5"/>
+<rect x="774" y="386" width="187" height="136" fill="none" stroke="#c0392b" stroke-width="1.8"/>
+<rect x="961" y="386" width="17" height="136" fill="none" stroke="#c0392b" stroke-width="1.8"/>
+<rect x="774" y="386" width="204" height="136" fill="none" stroke="#222" stroke-width="1.5"/>
+<line x1="957" y1="471" x2="982" y2="471" stroke="#c0392b" stroke-width="2.2"/>
+<line x1="957" y1="437" x2="982" y2="437" stroke="#c0392b" stroke-width="2.2"/>
+<line x1="957" y1="488" x2="982" y2="488" stroke="#c0392b" stroke-width="2.2"/>
+<line x1="957" y1="420" x2="982" y2="420" stroke="#c0392b" stroke-width="2.2"/>
+<line x1="957" y1="505" x2="982" y2="505" stroke="#c0392b" stroke-width="2.2"/>
+<line x1="957" y1="403" x2="982" y2="403" stroke="#c0392b" stroke-width="2.2"/>
+<circle cx="952.5" cy="394.5" r="7.14" fill="#2e7d32" stroke="white" stroke-width="1"/>
+<text x="952.5" y="398" font-size="10" font-weight="bold" fill="white" text-anchor="middle">s</text>
+<circle cx="969.5" cy="394.5" r="7.14" fill="#c62828" stroke="white" stroke-width="1"/>
+<text x="969.5" y="398" font-size="10" font-weight="bold" fill="white" text-anchor="middle">t</text>
+<text x="996" y="400" font-size="18" text-anchor="end" fill="#c62828" font-weight="bold">&#10007;</text>
+<text x="774" y="540" font-size="11.5" font-weight="bold" fill="#c62828">1d. The other 6 split</text>
+<text x="774" y="555" font-size="11.5" font-weight="bold" fill="#c62828">heights</text>
+<text x="774" y="570" font-size="11" fill="#222">
+<tspan x="774" dy="0">Same outcome: column x=11 is</tspan>
+<tspan x="774" dy="14">again one straight run of 8, or</tspan>
+<tspan x="774" dy="14">that is already forced before</tspan>
+<tspan x="774" dy="14">solving, or the junctions fail</tspan>
+<tspan x="774" dy="14">the checks.</tspan>
+</text>
+<text x="30" y="700" font-size="14" font-weight="bold" fill="#222">2. Loop in the Gilbert cut: leave purple, cover orange and green, come back to purple</text>
+<rect x="132" y="784" width="102" height="68" fill="#dcefd9" stroke="none" stroke-width="1"/>
+<rect x="30" y="716" width="102" height="136" fill="#fbe3cc" stroke="none" stroke-width="1"/>
+<rect x="132" y="716" width="102" height="68" fill="#eadcf3" stroke="none" stroke-width="1"/>
+<line x1="30" y1="852" x2="30" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="47" y1="852" x2="47" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="64" y1="852" x2="64" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="81" y1="852" x2="81" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="98" y1="852" x2="98" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="115" y1="852" x2="115" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="132" y1="852" x2="132" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="149" y1="852" x2="149" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="166" y1="852" x2="166" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="183" y1="852" x2="183" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="200" y1="852" x2="200" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="217" y1="852" x2="217" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="234" y1="852" x2="234" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="30" y1="852" x2="234" y2="852" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="30" y1="835" x2="234" y2="835" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="30" y1="818" x2="234" y2="818" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="30" y1="801" x2="234" y2="801" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="30" y1="784" x2="234" y2="784" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="30" y1="767" x2="234" y2="767" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="30" y1="750" x2="234" y2="750" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="30" y1="733" x2="234" y2="733" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="30" y1="716" x2="234" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<rect x="132" y="784" width="102" height="68" fill="none" stroke="#c0392b" stroke-width="1.8"/>
+<rect x="30" y="716" width="102" height="136" fill="none" stroke="#c0392b" stroke-width="1.8"/>
+<rect x="132" y="716" width="102" height="68" fill="none" stroke="#c0392b" stroke-width="1.8"/>
+<rect x="30" y="716" width="204" height="136" fill="none" stroke="#222" stroke-width="1.5"/>
+<rect x="132" y="767" width="17" height="17" fill="#b39ccb" stroke="none" stroke-width="1"/>
+<rect x="132" y="733" width="17" height="17" fill="#b39ccb" stroke="none" stroke-width="1"/>
+<rect x="149" y="750" width="17" height="17" fill="#b39ccb" stroke="none" stroke-width="1"/>
+<rect x="149" y="716" width="17" height="17" fill="#b39ccb" stroke="none" stroke-width="1"/>
+<rect x="166" y="767" width="17" height="17" fill="#b39ccb" stroke="none" stroke-width="1"/>
+<rect x="166" y="733" width="17" height="17" fill="#b39ccb" stroke="none" stroke-width="1"/>
+<rect x="183" y="750" width="17" height="17" fill="#b39ccb" stroke="none" stroke-width="1"/>
+<rect x="183" y="716" width="17" height="17" fill="#b39ccb" stroke="none" stroke-width="1"/>
+<rect x="200" y="767" width="17" height="17" fill="#b39ccb" stroke="none" stroke-width="1"/>
+<rect x="200" y="733" width="17" height="17" fill="#b39ccb" stroke="none" stroke-width="1"/>
+<rect x="217" y="750" width="17" height="17" fill="#b39ccb" stroke="none" stroke-width="1"/>
+<rect x="217" y="716" width="17" height="17" fill="#b39ccb" stroke="none" stroke-width="1"/>
+<rect x="132" y="716" width="102" height="68" fill="none" stroke="#c0392b" stroke-width="1.8"/>
+<rect x="115" y="716" width="34" height="17" fill="none" stroke="#e67e22" stroke-width="2.2"/>
+<circle cx="140.5" cy="724.5" r="3.4" fill="#e67e22"/>
+<circle cx="123.5" cy="724.5" r="3.4" fill="#e67e22"/>
+<text x="112" y="728.5" font-size="10" text-anchor="end" fill="#a04000" font-weight="bold">exit</text>
+<rect x="217" y="767" width="17" height="34" fill="none" stroke="#e67e22" stroke-width="2.2"/>
+<circle cx="225.5" cy="792.5" r="3.4" fill="#e67e22"/>
+<circle cx="225.5" cy="775.5" r="3.4" fill="#e67e22"/>
+<text x="237" y="788" font-size="10" text-anchor="start" fill="#a04000" font-weight="bold">entry</text>
+<circle cx="208.5" cy="724.5" r="7.14" fill="#2e7d32" stroke="white" stroke-width="1"/>
+<text x="208.5" y="728" font-size="10" font-weight="bold" fill="white" text-anchor="middle">s</text>
+<circle cx="225.5" cy="724.5" r="7.14" fill="#c62828" stroke="white" stroke-width="1"/>
+<text x="225.5" y="728" font-size="10" font-weight="bold" fill="white" text-anchor="middle">t</text>
+<text x="252" y="730" font-size="18" text-anchor="end" fill="#c62828" font-weight="bold">&#10007;</text>
+<text x="30" y="870" font-size="11.5" font-weight="bold" fill="#c62828">2a. Exit (6,7), entry (11,4)</text>
+<text x="30" y="885" font-size="11" fill="#222">
+<tspan x="30" dy="0">Purple has 12 shaded and 12</tspan>
+<tspan x="30" dy="14">white cells. Inside purple the</tspan>
+<tspan x="30" dy="14">path has two parts, s to exit</tspan>
+<tspan x="30" dy="14">and entry to t, and colors</tspan>
+<tspan x="30" dy="14">alternate along each. s and the</tspan>
+<tspan x="30" dy="14">exit are both white, so that</tspan>
+<tspan x="30" dy="14">part has one more white than</tspan>
+<tspan x="30" dy="14">shaded. The entry is white and t</tspan>
+<tspan x="30" dy="14">is shaded, so that part is</tspan>
+<tspan x="30" dy="14">balanced. Total: one white too</tspan>
+<tspan x="30" dy="14">many. Rejected before solving.</tspan>
+</text>
+<rect x="380" y="784" width="102" height="68" fill="#dcefd9" stroke="none" stroke-width="1"/>
+<rect x="278" y="716" width="102" height="136" fill="#fbe3cc" stroke="none" stroke-width="1"/>
+<rect x="380" y="716" width="102" height="68" fill="#eadcf3" stroke="none" stroke-width="1"/>
+<line x1="278" y1="852" x2="278" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="295" y1="852" x2="295" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="312" y1="852" x2="312" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="329" y1="852" x2="329" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="346" y1="852" x2="346" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="363" y1="852" x2="363" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="380" y1="852" x2="380" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="397" y1="852" x2="397" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="414" y1="852" x2="414" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="431" y1="852" x2="431" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="448" y1="852" x2="448" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="465" y1="852" x2="465" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="482" y1="852" x2="482" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="278" y1="852" x2="482" y2="852" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="278" y1="835" x2="482" y2="835" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="278" y1="818" x2="482" y2="818" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="278" y1="801" x2="482" y2="801" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="278" y1="784" x2="482" y2="784" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="278" y1="767" x2="482" y2="767" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="278" y1="750" x2="482" y2="750" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="278" y1="733" x2="482" y2="733" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="278" y1="716" x2="482" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<rect x="380" y="784" width="102" height="68" fill="none" stroke="#c0392b" stroke-width="1.8"/>
+<rect x="278" y="716" width="102" height="136" fill="none" stroke="#c0392b" stroke-width="1.8"/>
+<rect x="380" y="716" width="102" height="68" fill="none" stroke="#c0392b" stroke-width="1.8"/>
+<rect x="278" y="716" width="204" height="136" fill="none" stroke="#222" stroke-width="1.5"/>
+<rect x="363" y="716" width="34" height="17" fill="none" stroke="#e67e22" stroke-width="2.2"/>
+<circle cx="388.5" cy="724.5" r="3.4" fill="#e67e22"/>
+<circle cx="371.5" cy="724.5" r="3.4" fill="#e67e22"/>
+<text x="360" y="728.5" font-size="10" text-anchor="end" fill="#a04000" font-weight="bold">exit</text>
+<rect x="363" y="835" width="34" height="17" fill="none" stroke="#e67e22" stroke-width="2.2"/>
+<circle cx="371.5" cy="843.5" r="3.4" fill="#e67e22"/>
+<circle cx="388.5" cy="843.5" r="3.4" fill="#e67e22"/>
+<rect x="448" y="767" width="17" height="34" fill="none" stroke="#e67e22" stroke-width="2.2"/>
+<circle cx="456.5" cy="792.5" r="3.4" fill="#e67e22"/>
+<circle cx="456.5" cy="775.5" r="3.4" fill="#e67e22"/>
+<text x="468" y="788" font-size="10" text-anchor="start" fill="#a04000" font-weight="bold">entry</text>
+<line x1="465" y1="784" x2="465" y2="716" stroke="#c62828" stroke-width="2" stroke-dasharray="4,3"/>
+<circle cx="456.5" cy="724.5" r="7.14" fill="#2e7d32" stroke="white" stroke-width="1"/>
+<text x="456.5" y="728" font-size="10" font-weight="bold" fill="white" text-anchor="middle">s</text>
+<circle cx="473.5" cy="724.5" r="7.14" fill="#c62828" stroke="white" stroke-width="1"/>
+<text x="473.5" y="728" font-size="10" font-weight="bold" fill="white" text-anchor="middle">t</text>
+<text x="500" y="730" font-size="18" text-anchor="end" fill="#c62828" font-weight="bold">&#10007;</text>
+<text x="278" y="870" font-size="11.5" font-weight="bold" fill="#c62828">2b. Exit (6,7), entry (10,4)</text>
+<text x="278" y="885" font-size="11" fill="#222">
+<tspan x="278" dy="0">Passes the checks; orange and</tspan>
+<tspan x="278" dy="14">green get endpoints they accept.</tspan>
+<tspan x="278" dy="14">Purple must be cut straight into</tspan>
+<tspan x="278" dy="14">one box for s to exit and one</tspan>
+<tspan x="278" dy="14">for entry to t. s and t share</tspan>
+<tspan x="278" dy="14">row 7, and the only cut between</tspan>
+<tspan x="278" dy="14">them (dashed) leaves the entry</tspan>
+<tspan x="278" dy="14">(10,4) on s's side. No cut</tspan>
+<tspan x="278" dy="14">works. The other orange-to-green</tspan>
+<tspan x="278" dy="14">junctions fail the same way or</tspan>
+<tspan x="278" dy="14">fail the checks.</tspan>
+</text>
+<rect x="628" y="784" width="102" height="68" fill="#dcefd9" stroke="none" stroke-width="1"/>
+<rect x="526" y="716" width="102" height="136" fill="#fbe3cc" stroke="none" stroke-width="1"/>
+<rect x="628" y="716" width="102" height="68" fill="#eadcf3" stroke="none" stroke-width="1"/>
+<line x1="526" y1="852" x2="526" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="543" y1="852" x2="543" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="560" y1="852" x2="560" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="577" y1="852" x2="577" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="594" y1="852" x2="594" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="611" y1="852" x2="611" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="628" y1="852" x2="628" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="645" y1="852" x2="645" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="662" y1="852" x2="662" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="679" y1="852" x2="679" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="696" y1="852" x2="696" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="713" y1="852" x2="713" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="730" y1="852" x2="730" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="526" y1="852" x2="730" y2="852" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="526" y1="835" x2="730" y2="835" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="526" y1="818" x2="730" y2="818" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="526" y1="801" x2="730" y2="801" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="526" y1="784" x2="730" y2="784" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="526" y1="767" x2="730" y2="767" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="526" y1="750" x2="730" y2="750" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="526" y1="733" x2="730" y2="733" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="526" y1="716" x2="730" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<rect x="628" y="784" width="102" height="68" fill="none" stroke="#c0392b" stroke-width="1.8"/>
+<rect x="526" y="716" width="102" height="136" fill="none" stroke="#c0392b" stroke-width="1.8"/>
+<rect x="628" y="716" width="102" height="68" fill="none" stroke="#c0392b" stroke-width="1.8"/>
+<rect x="526" y="716" width="204" height="136" fill="none" stroke="#222" stroke-width="1.5"/>
+<rect x="611" y="733" width="34" height="17" fill="none" stroke="#e67e22" stroke-width="2.2"/>
+<circle cx="636.5" cy="741.5" r="3.4" fill="#e67e22"/>
+<circle cx="619.5" cy="741.5" r="3.4" fill="#e67e22"/>
+<text x="608" y="745.5" font-size="10" text-anchor="end" fill="#a04000" font-weight="bold">exit</text>
+<rect x="611" y="835" width="34" height="17" fill="none" stroke="#e67e22" stroke-width="2.2"/>
+<circle cx="619.5" cy="843.5" r="3.4" fill="#e67e22"/>
+<circle cx="636.5" cy="843.5" r="3.4" fill="#e67e22"/>
+<rect x="713" y="767" width="17" height="34" fill="none" stroke="#e67e22" stroke-width="2.2"/>
+<circle cx="721.5" cy="792.5" r="3.4" fill="#e67e22"/>
+<circle cx="721.5" cy="775.5" r="3.4" fill="#e67e22"/>
+<text x="733" y="788" font-size="10" text-anchor="start" fill="#a04000" font-weight="bold">entry</text>
+<circle cx="704.5" cy="724.5" r="7.14" fill="#2e7d32" stroke="white" stroke-width="1"/>
+<text x="704.5" y="728" font-size="10" font-weight="bold" fill="white" text-anchor="middle">s</text>
+<circle cx="721.5" cy="724.5" r="7.14" fill="#c62828" stroke="white" stroke-width="1"/>
+<text x="721.5" y="728" font-size="10" font-weight="bold" fill="white" text-anchor="middle">t</text>
+<text x="748" y="730" font-size="18" text-anchor="end" fill="#c62828" font-weight="bold">&#10007;</text>
+<text x="526" y="870" font-size="11.5" font-weight="bold" fill="#c62828">2c. Exit (6,6), entry</text>
+<text x="526" y="885" font-size="11.5" font-weight="bold" fill="#c62828">(11,4), orange-to-green</text>
+<text x="526" y="900" font-size="11.5" font-weight="bold" fill="#c62828">junction at (5,0)</text>
+<text x="526" y="915" font-size="11" fill="#222">
+<tspan x="526" dy="0">Orange would run from (5,6) to</tspan>
+<tspan x="526" dy="14">(5,0). Both cells have the same</tspan>
+<tspan x="526" dy="14">color, and orange has an even</tspan>
+<tspan x="526" dy="14">number of cells, so no path</tspan>
+<tspan x="526" dy="14">covers it between them. Rejected</tspan>
+<tspan x="526" dy="14">before solving.</tspan>
+</text>
+<rect x="876" y="784" width="102" height="68" fill="#dcefd9" stroke="none" stroke-width="1"/>
+<rect x="774" y="716" width="102" height="136" fill="#fbe3cc" stroke="none" stroke-width="1"/>
+<rect x="876" y="716" width="102" height="68" fill="#eadcf3" stroke="none" stroke-width="1"/>
+<line x1="774" y1="852" x2="774" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="791" y1="852" x2="791" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="808" y1="852" x2="808" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="825" y1="852" x2="825" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="842" y1="852" x2="842" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="859" y1="852" x2="859" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="876" y1="852" x2="876" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="893" y1="852" x2="893" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="910" y1="852" x2="910" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="927" y1="852" x2="927" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="944" y1="852" x2="944" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="961" y1="852" x2="961" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="978" y1="852" x2="978" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="774" y1="852" x2="978" y2="852" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="774" y1="835" x2="978" y2="835" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="774" y1="818" x2="978" y2="818" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="774" y1="801" x2="978" y2="801" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="774" y1="784" x2="978" y2="784" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="774" y1="767" x2="978" y2="767" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="774" y1="750" x2="978" y2="750" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="774" y1="733" x2="978" y2="733" stroke="#c8c8c8" stroke-width="0.5"/>
+<line x1="774" y1="716" x2="978" y2="716" stroke="#c8c8c8" stroke-width="0.5"/>
+<rect x="876" y="784" width="102" height="68" fill="none" stroke="#c0392b" stroke-width="1.8"/>
+<rect x="774" y="716" width="102" height="136" fill="none" stroke="#c0392b" stroke-width="1.8"/>
+<rect x="876" y="716" width="102" height="68" fill="none" stroke="#c0392b" stroke-width="1.8"/>
+<rect x="774" y="716" width="204" height="136" fill="none" stroke="#222" stroke-width="1.5"/>
+<rect x="859" y="733" width="34" height="17" fill="none" stroke="#e67e22" stroke-width="2.2"/>
+<circle cx="884.5" cy="741.5" r="3.4" fill="#e67e22"/>
+<circle cx="867.5" cy="741.5" r="3.4" fill="#e67e22"/>
+<text x="856" y="745.5" font-size="10" text-anchor="end" fill="#a04000" font-weight="bold">exit</text>
+<rect x="859" y="818" width="34" height="17" fill="none" stroke="#e67e22" stroke-width="2.2"/>
+<circle cx="867.5" cy="826.5" r="3.4" fill="#e67e22"/>
+<circle cx="884.5" cy="826.5" r="3.4" fill="#e67e22"/>
+<rect x="961" y="767" width="17" height="34" fill="none" stroke="#e67e22" stroke-width="2.2"/>
+<circle cx="969.5" cy="792.5" r="3.4" fill="#e67e22"/>
+<circle cx="969.5" cy="775.5" r="3.4" fill="#e67e22"/>
+<text x="981" y="788" font-size="10" text-anchor="start" fill="#a04000" font-weight="bold">entry</text>
+<line x1="961" y1="784" x2="961" y2="716" stroke="#6a1b9a" stroke-width="2.2" stroke-dasharray="5,3"/>
+<polyline points="952.5,724.5 935.5,724.5 918.5,724.5 918.5,741.5 935.5,741.5 952.5,741.5 952.5,758.5 952.5,775.5 935.5,775.5 935.5,758.5 918.5,758.5 918.5,775.5 901.5,775.5 884.5,775.5 884.5,758.5 901.5,758.5 901.5,741.5 901.5,724.5 884.5,724.5 884.5,741.5 867.5,741.5 867.5,724.5 850.5,724.5 850.5,741.5 850.5,758.5 867.5,758.5 867.5,775.5 850.5,775.5 833.5,775.5 816.5,775.5 816.5,758.5 833.5,758.5 833.5,741.5 833.5,724.5 816.5,724.5 816.5,741.5 799.5,741.5 799.5,724.5 782.5,724.5 782.5,741.5 782.5,758.5 799.5,758.5 799.5,775.5 782.5,775.5 782.5,792.5 799.5,792.5 799.5,809.5 782.5,809.5 782.5,826.5 782.5,843.5 799.5,843.5 799.5,826.5 816.5,826.5 816.5,843.5 833.5,843.5 833.5,826.5 833.5,809.5 816.5,809.5 816.5,792.5 833.5,792.5 850.5,792.5 867.5,792.5 867.5,809.5 850.5,809.5 850.5,826.5 850.5,843.5 867.5,843.5 867.5,826.5 884.5,826.5 884.5,843.5 901.5,843.5 918.5,843.5 935.5,843.5 952.5,843.5 969.5,843.5 969.5,826.5 952.5,826.5 935.5,826.5 918.5,826.5 901.5,826.5 901.5,809.5 884.5,809.5 884.5,792.5 901.5,792.5 918.5,792.5 918.5,809.5 935.5,809.5 935.5,792.5 952.5,792.5 952.5,809.5 969.5,809.5 969.5,792.5 969.5,775.5 969.5,758.5 969.5,741.5 969.5,724.5" fill="none" stroke="#1f4e8c" stroke-width="1.6" stroke-opacity="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="952.5" cy="724.5" r="7.14" fill="#2e7d32" stroke="white" stroke-width="1"/>
+<text x="952.5" y="728" font-size="10" font-weight="bold" fill="white" text-anchor="middle">s</text>
+<circle cx="969.5" cy="724.5" r="7.14" fill="#c62828" stroke="white" stroke-width="1"/>
+<text x="969.5" y="728" font-size="10" font-weight="bold" fill="white" text-anchor="middle">t</text>
+<text x="996" y="730" font-size="18" text-anchor="end" fill="#2e7d32" font-weight="bold">&#10003;</text>
+<text x="774" y="870" font-size="11.5" font-weight="bold" fill="#2e7d32">2d. Same exit and entry,</text>
+<text x="774" y="885" font-size="11.5" font-weight="bold" fill="#2e7d32">orange-to-green junction at</text>
+<text x="774" y="900" font-size="11.5" font-weight="bold" fill="#2e7d32">(5,1)</text>
+<text x="774" y="915" font-size="11" fill="#222">
+<tspan x="774" dy="0">All checks pass. Purple is cut</tspan>
+<tspan x="774" dy="14">between x=10 and x=11 (dashed):</tspan>
+<tspan x="774" dy="14">a 5 x 4 box from s to the exit,</tspan>
+<tspan x="774" dy="14">and column x=11 from the entry</tspan>
+<tspan x="774" dy="14">up to t. Each box, and orange</tspan>
+<tspan x="774" dy="14">and green, is solved by the same</tspan>
+<tspan x="774" dy="14">search one level down. Done.</tspan>
+</text>
+</svg>

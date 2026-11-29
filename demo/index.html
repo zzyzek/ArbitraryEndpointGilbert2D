@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>st-Gilbert Curve Demo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="title-group">
+      <h1>st-Gilbert Curve</h1>
+      <span class="subtitle">Arbitrary-endpoint generalized Hilbert curve (<code>v5_stable</code>)</span>
+    </div>
+    <nav class="links">
+      <a href="../docs/ALGORITHM.html">Algorithm</a>
+    </nav>
+  </header>
+
+  <section class="controls" aria-label="Curve parameters">
+    <div class="control-group">
+      <label for="inp-w">Width</label>
+      <input id="inp-w" type="number" min="1" max="256" value="32" step="1">
+      <label for="inp-h">Height</label>
+      <input id="inp-h" type="number" min="1" max="256" value="32" step="1">
+    </div>
+
+    <div class="control-group">
+      <span class="endpoint-tag tag-s">s</span>
+      <label for="inp-sx">x</label>
+      <input id="inp-sx" type="number" min="0" max="31" value="0" step="1">
+      <label for="inp-sy">y</label>
+      <input id="inp-sy" type="number" min="0" max="31" value="0" step="1">
+    </div>
+
+    <div class="control-group">
+      <span class="endpoint-tag tag-t">t</span>
+      <label for="inp-tx">x</label>
+      <input id="inp-tx" type="number" min="0" max="31" value="31" step="1">
+      <label for="inp-ty">y</label>
+      <input id="inp-ty" type="number" min="0" max="31" value="0" step="1">
+    </div>
+
+    <div class="control-group actions">
+      <button id="btn-random" type="button" class="btn-primary" title="Randomize width, height, and valid endpoints s and t">Random</button>
+      <button id="btn-rand-ends" type="button" title="Keep width and height, randomize valid endpoints s and t">Random s, t</button>
+      <button id="btn-swap" type="button" title="Swap start and end points">Swap s &harr; t</button>
+    </div>
+
+    <div class="control-group options">
+      <label for="sel-color">Color</label>
+      <select id="sel-color">
+        <option value="rainbow" selected>Rainbow</option>
+        <option value="runs">Run length</option>
+        <option value="mono">Monochrome</option>
+      </select>
+
+      <div class="click-mode" role="group" aria-label="Canvas click sets">
+        <span class="click-label">Click sets:</span>
+        <button id="btn-mode-s" type="button" class="mode-btn active" data-mode="s">s</button>
+        <button id="btn-mode-t" type="button" class="mode-btn" data-mode="t">t</button>
+      </div>
+
+      <label class="chk"><input id="chk-grid" type="checkbox" checked> Grid</label>
+      <label class="chk"><input id="chk-ends" type="checkbox" checked> Endpoints</label>
+      <button id="btn-svg" type="button" title="Download current curve as SVG">Save SVG</button>
+    </div>
+  </section>
+
+  <div id="banner" class="banner hidden" role="status" aria-live="polite">
+    <span id="banner-text"></span>
+    <div id="banner-actions" class="banner-actions"></div>
+  </div>
+
+  <main class="stage-wrap">
+    <div id="stage" class="stage">
+      <canvas id="canvas"></canvas>
+    </div>
+  </main>
+
+  <footer class="statusbar">
+    <div id="stats" class="stats">Loading lookup tables&hellip;</div>
+    <div id="hover-info" class="hover-info">Click grid to place s (Shift+click for t)</div>
+  </footer>
+
+  <input id="file-tables" type="file" accept=".json,application/json" class="hidden">
+
+  <script src="../ref/js/stgfull.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>
